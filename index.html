@@ -1,0 +1,2672 @@
+<!DOCTYPE html>
+<html lang="ja" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="theme-color" content="#0f172a">
+<title data-i18n="pageTitle">AIサーバー・GPU設備 電力・冷却PUE・発熱量＆クラウド比較ROI即断シミュレータ v2 | サーバールーム空調馬力・冷凍トン・CO2計算</title>
+<meta id="metaDesc" name="description" content="AIサーバー・GPU設備の消費電力、冷却空調コスト（PUE）、発熱量（kW・BTU/h・冷凍トン・エアコン馬力）、CO2排出量、感度分析およびクラウド比較ROIを完全オフラインで即断計算できる無料Webシミュレータ。">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8713063737815422" crossorigin="anonymous"></script>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #334155;
+    --border: #475569;
+    --text: #f8fafc;
+    --text-muted: #94a3b8;
+    --primary: #38bdf8;
+    --primary-dark: #0284c7;
+    --accent: #10b981;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans CJK JP", "Malgun Gothic", sans-serif;
+    line-height: 1.55;
+    direction: ltr;
+    overflow-x: hidden;
+  }
+  .app-wrapper {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 12px 16px 40px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .brand-area { flex: 1 1 280px; }
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--primary);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+  .badge.offline {
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--accent);
+    border-color: rgba(16, 185, 129, 0.35);
+  }
+  .badge.v2 {
+    background: rgba(245, 158, 11, 0.15);
+    color: #fcd34d;
+    border-color: rgba(245, 158, 11, 0.35);
+  }
+  h1 {
+    font-size: clamp(1.15rem, 2.5vw, 1.55rem);
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.3;
+  }
+  .header-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  select, input[type="text"], input[type="number"] {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 16px;
+    min-height: 48px;
+  }
+  select:focus, input:focus {
+    outline: 2px solid var(--primary);
+    border-color: var(--primary);
+  }
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    padding: 10px 14px;
+    min-height: 48px;
+    transition: opacity 0.15s, transform 0.1s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  button:active { transform: scale(0.98); }
+  .btn-primary { background: var(--primary); color: #0f172a; }
+  .btn-accent { background: var(--accent); color: #06281e; }
+  .btn-warn { background: var(--warn); color: #1e1b04; }
+  .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+  .btn-sm { padding: 8px 12px; font-size: 0.82rem; min-height: 48px; }
+
+  .notice-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-bottom: 14px;
+    font-size: 0.8rem;
+    color: #e2e8f0;
+  }
+  .notice-bar-text {
+    flex: 1 1 260px;
+    line-height: 1.45;
+  }
+  .notice-link-btn {
+    background: transparent;
+    color: var(--primary);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    padding: 8px 12px;
+    font-size: 0.78rem;
+    min-height: 48px;
+    border-radius: 6px;
+    text-decoration: underline;
+  }
+
+  .preset-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    margin-bottom: 16px;
+  }
+  .preset-title {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    font-weight: 700;
+  }
+  .preset-btns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 8px;
+  }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    width: 100%;
+  }
+  .card-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--surface-2);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 420px) {
+    .form-row { grid-template-columns: 1fr; }
+  }
+  label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    margin-bottom: 4px;
+  }
+  .hint {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+  .input-with-unit {
+    display: flex;
+    gap: 6px;
+    width: 100%;
+  }
+  .input-with-unit input { flex: 1; min-width: 0; width: 100%; }
+  .input-with-unit select { width: auto; flex-shrink: 0; }
+  input[type="text"], input[type="number"] { width: 100%; }
+
+  details.advanced-panel {
+    background: rgba(15, 23, 42, 0.5);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-top: 8px;
+  }
+  details.advanced-panel summary {
+    cursor: pointer;
+    font-weight: 800;
+    font-size: 0.88rem;
+    color: var(--primary);
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    list-style: none;
+  }
+  details.advanced-panel summary::-webkit-details-marker { display: none; }
+  details.advanced-panel summary::before {
+    content: "▶ ";
+    display: inline-block;
+    margin-right: 6px;
+    font-size: 0.75rem;
+    transition: transform 0.2s;
+  }
+  details.advanced-panel[open] summary::before { transform: rotate(90deg); }
+  details.advanced-panel .panel-body {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--surface-2);
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 480px) {
+    .kpi-grid { grid-template-columns: 1fr; }
+  }
+  .kpi-box {
+    background: var(--bg);
+    border: 1px solid var(--surface-2);
+    border-radius: 8px;
+    padding: 12px;
+  }
+  .kpi-box.highlight {
+    border-color: var(--accent);
+    background: rgba(16, 185, 129, 0.08);
+  }
+  .kpi-box.esg {
+    border-color: rgba(56, 189, 248, 0.45);
+    background: rgba(56, 189, 248, 0.06);
+  }
+  .kpi-label {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  .kpi-val {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #fff;
+    word-break: break-word;
+  }
+  .kpi-sub {
+    font-size: 0.75rem;
+    color: var(--primary);
+    margin-top: 3px;
+    line-height: 1.4;
+  }
+
+  .chart-container {
+    background: var(--bg);
+    border: 1px solid var(--surface-2);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 12px;
+    width: 100%;
+  }
+  .chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 0.78rem;
+    margin-bottom: 8px;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .dot { width: 12px; height: 4px; border-radius: 2px; display: inline-block; }
+  svg#roiChart {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+
+  .action-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+    margin-bottom: 14px;
+  }
+
+  .disclaimer-inline {
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    color: #fde68a;
+    font-size: 0.76rem;
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-top: 12px;
+  }
+
+  .sensitivity-section, .scenario-section { margin-top: 18px; }
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+    min-width: 600px;
+  }
+  th, td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--surface-2);
+  }
+  th { background: var(--surface-2); color: #fff; font-weight: 700; }
+  tr.base-row { background: rgba(56, 189, 248, 0.08); }
+
+  .ad-wrapper {
+    margin: 24px 0;
+    padding: 12px;
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid var(--surface-2);
+    border-radius: var(--radius);
+    text-align: center;
+    overflow: hidden;
+  }
+  .ad-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+
+  .seo-guide {
+    margin-top: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 20px;
+  }
+  .seo-guide h2 {
+    font-size: 1.2rem;
+    color: var(--primary);
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--surface-2);
+    line-height: 1.4;
+  }
+  .seo-guide h3 {
+    font-size: 1.02rem;
+    color: #fff;
+    margin: 22px 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .seo-guide h3::before {
+    content: "";
+    display: inline-block;
+    width: 4px;
+    height: 18px;
+    background: var(--accent);
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .seo-guide p {
+    font-size: 0.9rem;
+    color: #cbd5e1;
+    margin-bottom: 12px;
+    line-height: 1.7;
+  }
+  .guide-list {
+    margin: 10px 0 16px 20px;
+    color: #e2e8f0;
+    font-size: 0.88rem;
+    line-height: 1.65;
+  }
+  .guide-list li { margin-bottom: 8px; }
+  .example-box {
+    background: var(--bg);
+    border-left: 4px solid var(--primary);
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin: 14px 0;
+    font-size: 0.86rem;
+    color: #e2e8f0;
+    line-height: 1.65;
+  }
+  .example-box-title {
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 6px;
+  }
+  .usecase-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+    margin: 14px 0 18px;
+  }
+  .usecase-card {
+    background: var(--bg);
+    border: 1px solid var(--surface-2);
+    border-radius: 8px;
+    padding: 14px;
+  }
+  .usecase-card h4 {
+    font-size: 0.9rem;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .usecase-card p {
+    font-size: 0.82rem;
+    margin-bottom: 0;
+    color: #cbd5e1;
+  }
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .faq-item {
+    background: var(--bg);
+    border: 1px solid var(--surface-2);
+    border-radius: 8px;
+    padding: 14px;
+  }
+  .faq-q {
+    font-weight: 800;
+    color: #fff;
+    font-size: 0.9rem;
+    margin-bottom: 6px;
+  }
+  .faq-a {
+    font-size: 0.85rem;
+    color: #cbd5e1;
+    line-height: 1.6;
+  }
+
+  footer {
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+  }
+  .footer-links a {
+    color: var(--primary);
+    text-decoration: underline;
+    min-height: 48px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.85);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 1000;
+  }
+  .modal-backdrop.active { display: flex; }
+  .modal-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    max-width: 540px;
+    width: 100%;
+    padding: 20px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal-title {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 10px;
+  }
+  .modal-body {
+    font-size: 0.88rem;
+    color: #e2e8f0;
+    margin-bottom: 16px;
+    line-height: 1.6;
+  }
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--accent);
+    color: #06281e;
+    font-weight: 800;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    z-index: 2000;
+    display: none;
+  }
+
+  /* 印刷・PDF保存（社内稟議レポート最適化） */
+  @media print {
+    body, html {
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+    .app-wrapper {
+      max-width: 100% !important;
+      padding: 0 !important;
+    }
+    .header-controls,
+    .notice-bar,
+    .preset-bar,
+    .action-bar,
+    .ad-wrapper,
+    .seo-guide,
+    footer .footer-links,
+    .no-print,
+    .toast,
+    .modal-backdrop {
+      display: none !important;
+    }
+    .card, .kpi-box, .chart-container, .table-wrap {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border: 1px solid #cbd5e1 !important;
+      break-inside: avoid;
+    }
+    h1, .card-title, .kpi-val, th, td {
+      color: #0f172a !important;
+    }
+    th { background: #e2e8f0 !important; }
+    .disclaimer-inline, #disclaimerFooter {
+      background: #f8fafc !important;
+      color: #334155 !important;
+      border: 1px solid #94a3b8 !important;
+    }
+    .badge {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+      border: 1px solid #94a3b8 !important;
+    }
+    .kpi-sub { color: #0369a1 !important; }
+    .main-grid {
+      grid-template-columns: 1fr !important;
+    }
+    table { min-width: 100% !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app-wrapper">
+  <header>
+    <div class="brand-area">
+      <div class="badge-row">
+        <span class="badge offline" data-i18n="badgeOffline">100% オフライン完結・無料</span>
+        <span class="badge" data-i18n="badgeB2B">データセンター PUE・空調・CO2計算</span>
+        <span class="badge v2">v2 Report</span>
+      </div>
+      <h1 data-i18n="appTitle">AIサーバー・GPU設備「電力・冷却PUE・発熱量＆クラウド比較ROI」即断シミュレータ v2</h1>
+    </div>
+    <div class="header-controls">
+      <select id="langSelect" aria-label="Language">
+        <option value="auto" data-i18n="langAuto">AUTO (自動言語判定)</option>
+        <option value="ja">日本語 (JA)</option>
+        <option value="en">English (EN)</option>
+        <option value="zh-CN">简体中文 (ZH)</option>
+        <option value="ko">한국어 (KO)</option>
+        <option value="es">Español (ES)</option>
+        <option value="pt">Português (PT)</option>
+        <option value="fr">Français (FR)</option>
+        <option value="de">Deutsch (DE)</option>
+      </select>
+      <button type="button" class="btn-secondary" id="shareBtn" data-i18n="btnShare">同僚・取引先に紹介</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="notice-bar" role="region" aria-label="Notice">
+      <span class="notice-bar-text" data-i18n="noticeBarText">
+        ℹ️ 登録不要・完全無料。入力データは端末内（LocalStorage）にのみ保存され外部送信されません。消費電力・推奨冷房能力・CO2排出量・ROI・感度分析の結果は参考目安です。
+      </span>
+      <button type="button" class="notice-link-btn" id="openTermsBtn" data-i18n="btnOpenTerms">利用規約・免責事項</button>
+    </div>
+
+    <section class="preset-bar">
+      <div class="preset-title" data-i18n="presetTitle">⚡ ワンタップ構成プリセット（通貨単位に自動連動）</div>
+      <div class="preset-btns">
+        <button type="button" class="btn-secondary btn-sm" id="presetSmall" data-i18n="presetSmall">小規模：AI推論WS 1台・空冷</button>
+        <button type="button" class="btn-secondary btn-sm" id="presetMid" data-i18n="presetMid">中規模：GPUサーバー 4台・高効率空調</button>
+        <button type="button" class="btn-secondary btn-sm" id="presetLarge" data-i18n="presetLarge">大規模：液浸冷却ラック構成</button>
+      </div>
+    </section>
+
+    <div class="main-grid">
+      <section class="card">
+        <div class="card-title">
+          <span data-i18n="secInputTitle">1. 設備・電力・クラウド比較条件</span>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label for="planName" data-i18n="lblPlanName">構成プラン名・予算メモ (100文字)</label>
+            <input type="text" id="planName" maxlength="100" value="" data-default-plan="1">
+          </div>
+          <div>
+            <label for="currencySelect" data-i18n="lblCurrency">通貨記号</label>
+            <select id="currencySelect">
+              <option value="¥">¥ (JPY / CNY)</option>
+              <option value="$">$ (USD)</option>
+              <option value="€">€ (EUR)</option>
+              <option value="£">£ (GBP)</option>
+              <option value="₩">₩ (KRW)</option>
+              <option value="R$">R$ (BRL)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label for="powerPerUnit" data-i18n="lblPowerUnit">1台あたり消費電力 (TDP)</label>
+            <div class="input-with-unit">
+              <input type="number" id="powerPerUnit" min="0" step="0.001" value="3.2">
+              <select id="powerUnitType" aria-label="Power Unit">
+                <option value="kW">kW</option>
+                <option value="W">W</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="unitCount" data-i18n="lblUnitCount">導入台数 (台 / ラック)</label>
+            <input type="number" id="unitCount" min="1" step="1" value="4">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label for="loadFactor" data-i18n="lblLoadFactor">平均負荷率 / ロードファクター (%)</label>
+            <input type="number" id="loadFactor" min="1" max="100" step="1" value="80">
+          </div>
+          <div>
+            <label for="pueValue" data-i18n="lblPue">冷却・設備効率 PUE</label>
+            <input type="number" id="pueValue" min="1.0" max="5.0" step="0.01" value="1.30">
+            <div class="hint" data-i18n="hintPue">目安: 空冷1.6 / 高効率空調1.3 / 液浸冷却1.1</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label for="elecRate" data-i18n="lblElecRate">電力単価 (1kWhあたり)</label>
+            <input type="number" id="elecRate" min="0" step="0.001" value="28">
+          </div>
+          <div>
+            <label for="initialCapex" data-i18n="lblCapex">初期設備導入費 (本体+冷却・電源工事)</label>
+            <input type="number" id="initialCapex" min="0" step="1" value="18000000">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label for="cloudInstanceFee" data-i18n="lblCloudInst">比較クラウド月額 (インスタンス代)</label>
+            <input type="number" id="cloudInstanceFee" min="0" step="1" value="750000">
+          </div>
+          <div>
+            <label for="cloudStorageFee" data-i18n="lblCloudStor">比較クラウド月額 (ストレージ・転送)</label>
+            <input type="number" id="cloudStorageFee" min="0" step="1" value="120000">
+          </div>
+        </div>
+
+        <details class="advanced-panel">
+          <summary data-i18n="advSummary">⚙️ 詳細条件（稼働時間・基本料・上昇率・保守費・空調余裕率・CO2係数）</summary>
+          <div class="panel-body">
+            <div class="form-row">
+              <div>
+                <label for="hoursPerDay" data-i18n="lblHours">1日の稼働時間 (時間)</label>
+                <input type="number" id="hoursPerDay" min="0" max="24" step="0.1" value="24">
+              </div>
+              <div>
+                <label for="daysPerYear" data-i18n="lblDays">年間稼働日数 (日)</label>
+                <input type="number" id="daysPerYear" min="1" max="366" step="1" value="365">
+              </div>
+            </div>
+            <div class="form-row">
+              <div>
+                <label for="baseFeeMonthly" data-i18n="lblBaseFee">月額固定基本料金 (デマンド等)</label>
+                <input type="number" id="baseFeeMonthly" min="0" step="0.01" value="25000">
+              </div>
+              <div>
+                <label for="annualMaint" data-i18n="lblMaint">年間保守・メンテナンス費</label>
+                <input type="number" id="annualMaint" min="0" step="1" value="800000">
+              </div>
+            </div>
+            <div class="form-row">
+              <div>
+                <label for="elecInflation" data-i18n="lblInflation">年間電気代上昇率 (%)</label>
+                <input type="number" id="elecInflation" min="0" max="50" step="0.1" value="2.0">
+              </div>
+              <div>
+                <label for="calcYears" data-i18n="lblYears">試算年数 (年)</label>
+                <input type="number" id="calcYears" min="1" max="15" step="1" value="5">
+              </div>
+            </div>
+            <div class="form-row">
+              <div>
+                <label for="hvacMargin" data-i18n="lblHvacMargin">空調安全余裕率 (%)</label>
+                <input type="number" id="hvacMargin" min="0" max="100" step="1" value="20">
+                <div class="hint" data-i18n="hintHvacMargin">推奨冷房能力の計算に使用 (例: 20%)</div>
+              </div>
+              <div>
+                <label for="co2Factor" data-i18n="lblCo2Factor">CO2排出係数 (kg-CO2/kWh)</label>
+                <input type="number" id="co2Factor" min="0" max="5" step="0.01" value="0.45">
+                <div class="hint" data-i18n="hintCo2Factor">地域・契約電力に応じて自由変更可</div>
+              </div>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <span data-i18n="secResultTitle">2. 試算結果・空調サイジング・CO2・ROI分析</span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box highlight">
+            <div class="kpi-label" data-i18n="kpiPaybackLabel">投資回収期間 (損益分岐点)</div>
+            <div class="kpi-val" id="resPayback">-</div>
+            <div class="kpi-sub" id="resRoiPercent">ROI: -</div>
+          </div>
+          <div class="kpi-box highlight">
+            <div class="kpi-label" data-i18n="kpiSavingsLabel">試算期間トータルコスト削減額</div>
+            <div class="kpi-val" id="resTotalSavings">-</div>
+            <div class="kpi-sub" id="resTotalCompare">-</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label" data-i18n="kpiElecLabel">実質年間電気代 (PUE冷却込み)</div>
+            <div class="kpi-val" id="resAnnualElec">-</div>
+            <div class="kpi-sub" id="resCoolingShare">-</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label" data-i18n="kpiHeatLabel">総発熱量 (空調能力見積もり用)</div>
+            <div class="kpi-val" id="resHeatKw">-</div>
+            <div class="kpi-sub" id="resHeatBtu">-</div>
+          </div>
+          <div class="kpi-box esg">
+            <div class="kpi-label" data-i18n="kpiHvacLabel">推奨冷房能力 (余裕率込み目安)</div>
+            <div class="kpi-val" id="resHvacTr">-</div>
+            <div class="kpi-sub" id="resHvacHp">-</div>
+          </div>
+          <div class="kpi-box esg">
+            <div class="kpi-label" data-i18n="kpiCo2Label">年間CO2排出量 (ESG参考値)</div>
+            <div class="kpi-val" id="resCo2Annual">-</div>
+            <div class="kpi-sub" id="resCo2Diff">-</div>
+          </div>
+        </div>
+
+        <div class="chart-container">
+          <div class="chart-legend">
+            <span class="legend-item"><span class="dot" style="background:#38bdf8"></span><span data-i18n="legOnprem">オンプレ累計コスト</span></span>
+            <span class="legend-item"><span class="dot" style="background:#f59e0b"></span><span data-i18n="legCloud">クラウド累計コスト</span></span>
+          </div>
+          <svg id="roiChart" viewBox="0 0 600 240" role="img" aria-label="ROI Break-even Chart"></svg>
+        </div>
+
+        <div class="action-bar">
+          <button type="button" class="btn-primary" id="saveScenarioBtn" data-i18n="btnSaveScenario">シナリオ保存・比較</button>
+          <button type="button" class="btn-accent" id="copyMdBtn" data-i18n="btnCopyMd">Markdown稟議表コピー</button>
+          <button type="button" class="btn-warn" id="copyUrlBtn" data-i18n="btnCopyUrl">条件URLをコピー</button>
+          <button type="button" class="btn-secondary" id="printBtn" data-i18n="btnPrint">印刷 / PDF保存</button>
+        </div>
+
+        <div class="disclaimer-inline" data-i18n="disclaimerShort">
+          ※免責事項：本シミュレータの消費電力量・発熱量・推奨冷房能力（冷凍トン/馬力）・CO2排出量・電気代・冷却コスト・投資回収期間・感度分析等の結果は入力値に基づく参考目安であり、正確性・実際の設備性能・電気料金・法規適合を保証するものではありません。設備投資やクラウド契約等の最終判断および利用に伴う損害・トラブルの責任はすべてユーザー自身に帰属します。
+        </div>
+      </section>
+    </div>
+
+    <section class="card sensitivity-section">
+      <div class="card-title">
+        <span data-i18n="secSensTitle">3. 電力単価の感度分析（3シナリオ同時比較・リスク確認）</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="thSensCase">比較ケース</th>
+              <th data-i18n="thSensRate">適用電力単価</th>
+              <th data-i18n="thSensElec">初年度電気代</th>
+              <th data-i18n="thSensPayback">投資回収期間</th>
+              <th data-i18n="thSensSavings">期間削減額 (ROI)</th>
+            </tr>
+          </thead>
+          <tbody id="sensitivityTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card scenario-section">
+      <div class="card-title">
+        <span data-i18n="secSavedTitle">4. 保存済みシナリオ一覧比較（空冷 vs 液浸冷却 vs クラウド）</span>
+        <button type="button" class="btn-secondary btn-sm no-print" id="copyAllMdBtn" data-i18n="btnCopyAllMd">比較表をMarkdown出力</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="thPlan">構成プラン名</th>
+              <th data-i18n="thPue">PUE / 発熱量</th>
+              <th data-i18n="thAnnualElec">初年度電気代</th>
+              <th data-i18n="thPayback">投資回収期間</th>
+              <th data-i18n="thSavings">期間削減額 (ROI)</th>
+              <th class="no-print" data-i18n="thAction">操作</th>
+            </tr>
+          </thead>
+          <tbody id="scenarioTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- AdSense 配置①（ツール本体と解説記事の間・web_slot1） -->
+    <div class="ad-wrapper" aria-label="Advertisement">
+      <div class="ad-label">ADVERTISEMENT</div>
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-8713063737815422"
+           data-ad-slot="6346072913"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+
+    <article class="seo-guide">
+      <h2 data-i18n="seoH2">AIインフラ実務ガイド：GPUサーバー電気代・データセンターPUE・空調馬力とCO2排出量の計算</h2>
+      <p data-i18n="seoP1">
+        AI開発やディープラーニング向けGPUサーバーを導入する際、IT機器本体の消費電力だけでなく空調設備による冷却コスト（PUE）やサーバールーム空調の馬力・冷凍トン（TR）、さらにはESG報告向けの年間CO2排出量を総合的に見積もることが不可欠です。本ツールは、データセンターのPUE計算ツールとして空冷（PUE 1.6前後）と液浸冷却のコスト比較、およびオンプレミスとクラウドのGPU比較ROIをその場でシミュレーションできます。
+      </p>
+
+      <h3 data-i18n="guideSec1Title">1. 現場・実務で予算やROIがズレる主な理由</h3>
+      <p data-i18n="guideSec1P1">
+        多くの企業や研究機関がオンプレミスのGPUサーバー導入を検討する際、カタログ記載の最大消費電力（TDP）と電力単価だけでランニングコストを見積もってしまい、稼働後に想定外のコスト超過に直面します。
+      </p>
+      <ul class="guide-list">
+        <li data-i18n="guideSec1Li1">冷却空調の追加電力（PUE係数）の未計上：サーバーが消費した電力はほぼすべて熱に変わるため、空冷環境（PUE 1.6）ではIT機器の60%もの追加電力が空調・UPS損失として発生します。</li>
+        <li data-i18n="guideSec1Li2">クラウドのデータ転送料（Egress）とストレージ課金の膨張：GPUインスタンス単価だけで比較すると、学習データやモデル重みの転送・常時ストレージ費用が抜けて誤った損益分岐点を算出してしまいます。</li>
+        <li data-i18n="guideSec1Li3">空調設備の冷房能力不足（BTU/h・冷凍トン・馬力の換算漏れ）：安全余裕率を加味せずに高密度GPUサーバーを設置すると、熱暴走によるサーマルスロットリングを招きます。</li>
+      </ul>
+
+      <h3 data-i18n="guideSec2Title">2. 基本の使い方（簡単3ステップ）と具体的な数値シミュレーション計算例</h3>
+      <ul class="guide-list">
+        <li data-i18n="guideSec2Step1">ステップ1：上部の「ワンタップ構成プリセット」から規模に近いモデルを選択するか、1台あたりTDP（kW/W）・台数・負荷率・PUE・初期導入費を入力します。</li>
+        <li data-i18n="guideSec2Step2">ステップ2：「詳細条件」を開いて稼働時間・基本料金・年間電気代上昇率・空調安全余裕率・CO2排出係数を自社の契約に合わせて調整します。</li>
+        <li data-i18n="guideSec2Step3">ステップ3：自動算出された推奨冷房能力（冷凍トン・馬力目安）・CO2排出量・感度分析を確認し、「条件URLをコピー」「Markdown稟議表コピー」「印刷 / PDF保存」で社内資料化します。</li>
+      </ul>
+      <div class="example-box">
+        <div class="example-box-title" data-i18n="guideExTitle">📊 具体的な数値シミュレーション計算例（中規模GPUサーバー4台・高効率空調）</div>
+        <p style="margin-bottom:0;" data-i18n="guideExBody">
+          【前提条件】1台あたり消費電力 3.2kW × 4台（平均負荷率 80% → 実効IT負荷 10.24kW）、24時間365日稼働、PUE 1.30、電力単価 28円/kWh（基本料 月2.5万円）、初期導入費 1,800万円、年間保守 80万円、空調安全余裕率 20%、CO2係数 0.45 kg-CO2/kWh vs クラウド月額合計 87万円（年額 1,044万円）。<br>
+          【試算結果】総発熱量は 10.24kW（約 34,940 BTU/h）、推奨冷房能力（余裕率20%込）は 約 3.49 冷凍トン（約 4.4 馬力目安）、年間CO2排出量は 約 52.5 t-CO2（空冷PUE 1.6比で約 12.1 t-CO2削減）。初年度実質電気代は約 356.5万円で、クラウドとの差額により投資回収期間や感度分析（電力±20%）を即座に比較できます。
+        </p>
+      </div>
+
+      <h3 data-i18n="guideSec3Title">3. 業種別・活用シーン別の実践ポイント</h3>
+      <p data-i18n="seoP2">
+        クラウドGPUインスタンスの月額課金とデータ転送料が膨らむ中、オンプレミスとクラウドのGPU比較ROIを数値化し、同時にサーバールーム空調の馬力・発熱量とCO2排出量を算出できる点は、社内稟議から設備業者への見積依頼まで一貫して活用できます。
+      </p>
+      <div class="usecase-grid">
+        <div class="usecase-card">
+          <h4 data-i18n="uc1Title">① AI開発企業・LLMファインチューニング部門</h4>
+          <p data-i18n="uc1Desc">24時間連続学習の負荷率（80〜95%）を入力し、感度分析で電気代高騰リスクまで検証した3年・5年TCO稟議エビデンスを作成できます。</p>
+        </div>
+        <div class="usecase-card">
+          <h4 data-i18n="uc2Title">② データセンター・サーバルーム設備管理者</h4>
+          <p data-i18n="uc2Desc">既存ラックの空冷（PUE 1.6）から液浸冷却（PUE 1.12）へ改修した際の電気代・CO2削減量と推奨冷房能力（TR/馬力）を即座に検証できます。</p>
+        </div>
+        <div class="usecase-card">
+          <h4 data-i18n="uc3Title">③ 大学研究室・公的研究機関の予算担当者</h4>
+          <p data-i18n="uc3Desc">補助金でGPUワークステーションを購入する前に、電気代上昇率（2〜5%）を織り込んだ5年間の維持費（OPEX）を正確に予算化できます。</p>
+        </div>
+        <div class="usecase-card">
+          <h4 data-i18n="uc4Title">④ SIer・ハードウェア提案営業エンジニア</h4>
+          <p data-i18n="uc4Desc">商談中に複数シナリオを保存し、条件付きURLやMarkdown比較表、印刷PDFレポートをワンクリック出力して提案書へそのまま添付できます。</p>
+        </div>
+      </div>
+
+      <h3 data-i18n="guideSec4Title">4. データセキュリティと完全オフライン設計</h3>
+      <p data-i18n="guideSec4P1">
+        本シミュレータは外部API通信やサーバー送信を一切行わないブラウザ完結型設計を採用しています。設備投資予算、契約電力単価、クラウド利用料などの機密数値はすべてお使いの端末のローカルストレージ（LocalStorage）内でのみ処理されます。
+      </p>
+
+      <h3 data-i18n="guideSec5Title">5. よくある質問（FAQ 6問）</h3>
+      <div class="faq-list">
+        <div class="faq-item">
+          <div class="faq-q" data-i18n="faq1Q">Q1. PUE（Power Usage Effectiveness）の数値はいくつを入力すればよいですか？</div>
+          <div class="faq-a" data-i18n="faq1A">A. 一般的なオフィスビル内のサーバルームや標準的な空冷ラックでは1.5〜1.7、最新の大規模高効率データセンターでは1.2〜1.35、液浸冷却や直接水冷システムを導入する場合は1.08〜1.15が実務上の目安です。</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" data-i18n="faq2Q">Q2. 推奨冷房能力の「冷凍トン（TR）」と「馬力（HP）」はどのように換算していますか？</div>
+          <div class="faq-a" data-i18n="faq2A">A. 実効IT発熱量（kW）に安全余裕率（デフォルト20%）を掛けた上で、1冷凍トン≒3.517kW、業務用エアコン1馬力≒2.8kWとして概算換算しています。最終的な空調選定は専門業者へご確認ください。</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" data-i18n="faq3Q">Q3. CO2排出係数（kg-CO2/kWh）はどの値を使えばよいですか？</div>
+          <div class="faq-a" data-i18n="faq3A">A. 電力会社や国・地域、再エネ契約の有無によって異なるため、詳細条件欄から自社の実際の排出係数（例：0.45など）を自由に入力できる設計にしています。</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" data-i18n="faq4Q">Q4. 円（¥）以外のドル（$）やユーロ（€）でも試算できますか？</div>
+          <div class="faq-a" data-i18n="faq4A">A. はい。通貨記号プルダウンから ¥ / $ / € / £ / ₩ / R$ を選択でき、ワンタッププリセットを押すと選択中の通貨レートに合わせた現実的な単価・初期投資額へ自動スケーリングされます。</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" data-i18n="faq5Q">Q5. 「条件URLをコピー」で送ったデータは外部サーバーに保存されますか？</div>
+          <div class="faq-a" data-i18n="faq5A">A. 保存されません。入力数値はURLのクエリパラメータとして文字列化されるだけで、サーバーには一切送信・保管されない安全な仕組みです。</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" data-i18n="faq6Q">Q6. 「印刷 / PDF保存」を押すと広告やボタンも印刷されますか？</div>
+          <div class="faq-a" data-i18n="faq6A">A. いいえ。印刷専用のスタイル（@media print）により、広告枠や操作ボタン・解説記事を自動的に非表示にし、試算結果・グラフ・感度分析・シナリオ表のみを白背景の稟議レポート形式で出力できます。</div>
+        </div>
+      </div>
+    </article>
+
+    <!-- AdSense 配置②（解説記事の末尾・web_slot2） -->
+    <div class="ad-wrapper" aria-label="Advertisement">
+      <div class="ad-label">ADVERTISEMENT</div>
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-8713063737815422"
+           data-ad-slot="8178029333"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+  </main>
+<footer>
+    <div id="disclaimerFooter" data-i18n="disclaimerFull">
+      【法的免責事項】本シミュレータ（AIサーバー・GPU設備 電力・冷却PUE・発熱量＆クラウド比較ROI即断シミュレータ v2）は、一般的な概算計算式およびユーザー入力値に基づく参考シミュレーションです。算出された消費電力・発熱量・推奨冷房能力（冷凍トン/馬力）・年間CO2排出量・感度分析・投資回収期間（ROI）の正確性・完全性・最新性・法規適合性を保証するものではありません。実際の電気料金契約・設備設計・空調選定・クラウド契約・ESG報告・投資判断にあたっては必ず電力会社・設備設計業者・クラウド事業者等の公式見積もりおよび専門家へご確認ください。本ツールの利用に起因するいかなる損害・不利益についても開発者は一切の責任を負いません。
+    </div>
+    <div class="footer-links">
+      <a href="./privacy.html" data-i18n="linkPrivacy">プライバシーポリシー</a>
+      <span id="contactFooter" data-i18n="contactInfo">運営・お問い合わせ: kasimayu@orion.ocn.ne.jp</span>
+    </div>
+  </footer>
+</div>
+
+<!-- 利用規約・免責モーダル（手動ボタン起動のみ・初回自動ポップアップなし） -->
+<div class="modal-backdrop" id="termsModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <div class="modal-title" id="modalTitle" data-i18n="modalTitle">ご利用にあたって（免責事項・データ保護）</div>
+    <div class="modal-body" id="modalBody" data-i18n="modalBody">
+      本ツールは完全オフライン完結型（ブラウザ内 LocalStorage 保存のみ）の無料試算シミュレータです。入力した設備投資額・電力単価・クラウド費用などの機密数値が外部サーバーへ送信されることは一切ありません。また、計算結果（消費電力・推奨冷房能力・CO2排出量・感度分析・ROI）はすべて参考目安であり、正確性・法規適合性・投資成果を保証するものではありません。最終判断はユーザー自身の責任で行ってください。
+    </div>
+    <button type="button" class="btn-primary" id="closeModalBtn" style="width:100%;" data-i18n="btnCloseModal">閉じて試算を続ける</button>
+  </div>
+</div>
+
+<div class="toast" id="toastMsg"></div>
+
+<script>
+(function() {
+  "use strict";
+
+  const I18N = {
+    ja: {
+      pageTitle: "AIサーバー・GPU設備 電力・冷却PUE・発熱量＆クラウド比較ROI即断シミュレータ v2 | サーバールーム空調馬力・冷凍トン・CO2計算",
+      metaDesc: "AIサーバー・GPU設備の消費電力、冷却空調コスト（PUE）、発熱量（kW・BTU/h・冷凍トン・エアコン馬力）、CO2排出量、感度分析およびクラウド比較ROIを完全オフラインで即断計算できる無料Webシミュレータ。",
+      badgeOffline: "100% オフライン完結・無料",
+      badgeB2B: "データセンター PUE・空調・CO2計算",
+      appTitle: "AIサーバー・GPU設備「電力・冷却PUE・発熱量＆クラウド比較ROI」即断シミュレータ v2",
+      langAuto: "AUTO (自動言語判定)",
+      btnShare: "同僚・取引先に紹介",
+      noticeBarText: "ℹ️ 登録不要・完全無料。入力データは端末内（LocalStorage）にのみ保存され外部送信されません。消費電力・推奨冷房能力・CO2排出量・ROI・感度分析の結果は参考目安です。",
+      btnOpenTerms: "利用規約・免責事項",
+      presetTitle: "⚡ ワンタップ構成プリセット（通貨単位に自動連動）",
+      presetSmall: "小規模：AI推論WS 1台・空冷",
+      presetMid: "中規模：GPUサーバー 4台・高効率空調",
+      presetLarge: "大規模：液浸冷却ラック構成",
+      secInputTitle: "1. 設備・電力・クラウド比較条件",
+      lblPlanName: "構成プラン名・予算メモ (100文字)",
+      defaultPlanName: "中規模GPUクラスタ 4台案",
+      lblCurrency: "通貨記号",
+      lblPowerUnit: "1台あたり消費電力 (TDP)",
+      lblUnitCount: "導入台数 (台 / ラック)",
+      lblLoadFactor: "平均負荷率 / ロードファクター (%)",
+      lblPue: "冷却・設備効率 PUE",
+      hintPue: "目安: 空冷1.6 / 高効率空調1.3 / 液浸冷却1.1",
+      lblElecRate: "電力単価 (1kWhあたり)",
+      lblCapex: "初期設備導入費 (本体+冷却・電源工事)",
+      lblCloudInst: "比較クラウド月額 (インスタンス代)",
+      lblCloudStor: "比較クラウド月額 (ストレージ・転送)",
+      advSummary: "⚙️ 詳細条件（稼働時間・基本料・上昇率・保守費・空調余裕率・CO2係数）",
+      lblHours: "1日の稼働時間 (時間)",
+      lblDays: "年間稼働日数 (日)",
+      lblBaseFee: "月額固定基本料金 (デマンド等)",
+      lblMaint: "年間保守・メンテナンス費",
+      lblInflation: "年間電気代上昇率 (%)",
+      lblYears: "試算年数 (年)",
+      lblHvacMargin: "空調安全余裕率 (%)",
+      hintHvacMargin: "推奨冷房能力の計算に使用 (例: 20%)",
+      lblCo2Factor: "CO2排出係数 (kg-CO2/kWh)",
+      hintCo2Factor: "地域・契約電力に応じて自由変更可",
+      secResultTitle: "2. 試算結果・空調サイジング・CO2・ROI分析",
+      kpiPaybackLabel: "投資回収期間 (損益分岐点)",
+      kpiSavingsLabel: "試算期間トータルコスト削減額",
+      kpiElecLabel: "実質年間電気代 (PUE冷却込み)",
+      kpiHeatLabel: "総発熱量 (空調能力見積もり用)",
+      kpiHvacLabel: "推奨冷房能力 (余裕率込み目安)",
+      kpiCo2Label: "年間CO2排出量 (ESG参考値)",
+      legOnprem: "オンプレ累計コスト",
+      legCloud: "クラウド累計コスト",
+      btnSaveScenario: "シナリオ保存・比較",
+      btnCopyMd: "Markdown稟議表コピー",
+      btnCopyUrl: "条件URLをコピー",
+      btnPrint: "印刷 / PDF保存",
+      disclaimerShort: "※免責事項：本シミュレータの消費電力量・発熱量・推奨冷房能力（冷凍トン/馬力）・CO2排出量・電気代・冷却コスト・投資回収期間・感度分析等の結果は入力値に基づく参考目安であり、正確性・実際の設備性能・電気料金・法規適合を保証するものではありません。設備投資やクラウド契約等の最終判断および利用に伴う損害・トラブルの責任はすべてユーザー自身に帰属します。",
+      secSensTitle: "3. 電力単価の感度分析（3シナリオ同時比較・リスク確認）",
+      thSensCase: "比較ケース",
+      thSensRate: "適用電力単価",
+      thSensElec: "初年度電気代",
+      thSensPayback: "投資回収期間",
+      thSensSavings: "期間削減額 (ROI)",
+      sensLow: "電力単価 -20% (下落ケース)",
+      sensBase: "基準ケース (現在の入力値)",
+      sensHigh: "電力単価 +20% (高騰リスク)",
+      secSavedTitle: "4. 保存済みシナリオ一覧比較（空冷 vs 液浸冷却 vs クラウド）",
+      btnCopyAllMd: "比較表をMarkdown出力",
+      thPlan: "構成プラン名",
+      thPue: "PUE / 発熱量",
+      thAnnualElec: "初年度電気代",
+      thPayback: "投資回収期間",
+      thSavings: "期間削減額 (ROI)",
+      thAction: "操作",
+      btnDelete: "削除",
+      btnLoad: "読込",
+      seoH2: "AIインフラ実務ガイド：GPUサーバー電気代・データセンターPUE・空調馬力とCO2排出量の計算",
+      seoP1: "AI開発やディープラーニング向けGPUサーバーを導入する際、IT機器本体の消費電力だけでなく空調設備による冷却コスト（PUE）やサーバールーム空調の馬力・冷凍トン（TR）、さらにはESG報告向けの年間CO2排出量を総合的に見積もることが不可欠です。本ツールは、データセンターのPUE計算ツールとして空冷（PUE 1.6前後）と液浸冷却のコスト比較、およびオンプレミスとクラウドのGPU比較ROIをその場でシミュレーションできます。",
+      guideSec1Title: "1. 現場・実務で予算やROIがズレる主な理由",
+      guideSec1P1: "多くの企業や研究機関がオンプレミスのGPUサーバー導入を検討する際、カタログ記載の最大消費電力（TDP）と電力単価だけでランニングコストを見積もってしまい、稼働後に想定外のコスト超過に直面します。",
+      guideSec1Li1: "冷却空調の追加電力（PUE係数）の未計上：サーバーが消費した電力はほぼすべて熱に変わるため、空冷環境（PUE 1.6）ではIT機器の60%もの追加電力が空調・UPS損失として発生します。",
+      guideSec1Li2: "クラウドのデータ転送料（Egress）とストレージ課金の膨張：GPUインスタンス単価だけで比較すると、学習データやモデル重みの転送・常時ストレージ費用が抜けて誤った損益分岐点を算出してしまいます。",
+      guideSec1Li3: "空調設備の冷房能力不足（BTU/h・冷凍トン・馬力の換算漏れ）：安全余裕率を加味せずに高密度GPUサーバーを設置すると、熱暴走によるサーマルスロットリングを招きます。",
+      guideSec2Title: "2. 基本の使い方（簡単3ステップ）と具体的な数値シミュレーション計算例",
+      guideSec2Step1: "ステップ1：上部の「ワンタップ構成プリセット」から規模に近いモデルを選択するか、1台あたりTDP（kW/W）・台数・負荷率・PUE・初期導入費を入力します。",
+      guideSec2Step2: "ステップ2：「詳細条件」を開いて稼働時間・基本料金・年間電気代上昇率・空調安全余裕率・CO2排出係数を自社の契約に合わせて調整します。",
+      guideSec2Step3: "ステップ3：自動算出された推奨冷房能力（冷凍トン・馬力目安）・CO2排出量・感度分析を確認し、「条件URLをコピー」「Markdown稟議表コピー」「印刷 / PDF保存」で社内資料化します。",
+      guideExTitle: "📊 具体的な数値シミュレーション計算例（中規模GPUサーバー4台・高効率空調）",
+      guideExBody: "【前提条件】1台あたり消費電力 3.2kW × 4台（平均負荷率 80% → 実効IT負荷 10.24kW）、24時間365日稼働、PUE 1.30、電力単価 28円/kWh（基本料 月2.5万円）、初期導入費 1,800万円、年間保守 80万円、空調安全余裕率 20%、CO2係数 0.45 kg-CO2/kWh vs クラウド月額合計 87万円（年額 1,044万円）。<br>【試算結果】総発熱量は 10.24kW（約 34,940 BTU/h）、推奨冷房能力（余裕率20%込）は 約 3.49 冷凍トン（約 4.4 馬力目安）、年間CO2排出量は 約 52.5 t-CO2（空冷PUE 1.6比で約 12.1 t-CO2削減）。初年度実質電気代は約 356.5万円で、クラウドとの差額により投資回収期間や感度分析（電力±20%）を即座に比較できます。",
+      guideSec3Title: "3. 業種別・活用シーン別の実践ポイント",
+      seoP2: "クラウドGPUインスタンスの月額課金とデータ転送料が膨らむ中、オンプレミスとクラウドのGPU比較ROIを数値化し、同時にサーバールーム空調の馬力・発熱量とCO2排出量を算出できる点は、社内稟議から設備業者への見積依頼まで一貫して活用できます。",
+      uc1Title: "① AI開発企業・LLMファインチューニング部門",
+      uc1Desc: "24時間連続学習の負荷率（80〜95%）を入力し、感度分析で電気代高騰リスクまで検証した3年・5年TCO稟議エビデンスを作成できます。",
+      uc2Title: "② データセンター・サーバルーム設備管理者",
+      uc2Desc: "既存ラックの空冷（PUE 1.6）から液浸冷却（PUE 1.12）へ改修した際の電気代・CO2削減量と推奨冷房能力（TR/馬力）を即座に検証できます。",
+      uc3Title: "③ 大学研究室・公的研究機関の予算担当者",
+      uc3Desc: "補助金でGPUワークステーションを購入する前に、電気代上昇率（2〜5%）を織り込んだ5年間の維持費（OPEX）を正確に予算化できます。",
+      uc4Title: "④ SIer・ハードウェア提案営業エンジニア",
+      uc4Desc: "商談中に複数シナリオを保存し、条件付きURLやMarkdown比較表、印刷PDFレポートをワンクリック出力して提案書へそのまま添付できます。",
+      guideSec4Title: "4. データセキュリティと完全オフライン設計",
+      guideSec4P1: "本シミュレータは外部API通信やサーバー送信を一切行わないブラウザ完結型設計を採用しています。設備投資予算、契約電力単価、クラウド利用料などの機密数値はすべてお使いの端末のローカルストレージ（LocalStorage）内でのみ処理されます。",
+      guideSec5Title: "5. よくある質問（FAQ 6問）",
+      faq1Q: "Q1. PUE（Power Usage Effectiveness）の数値はいくつを入力すればよいですか？",
+      faq1A: "A. 一般的なオフィスビル内のサーバルームや標準的な空冷ラックでは1.5〜1.7、最新の大規模高効率データセンターでは1.2〜1.35、液浸冷却や直接水冷システムを導入する場合は1.08〜1.15が実務上の目安です。",
+      faq2Q: "Q2. 推奨冷房能力の「冷凍トン（TR）」と「馬力（HP）」はどのように換算していますか？",
+      faq2A: "A. 実効IT発熱量（kW）に安全余裕率（デフォルト20%）を掛けた上で、1冷凍トン≒3.517kW、業務用エアコン1馬力≒2.8kWとして概算換算しています。最終的な空調選定は専門業者へご確認ください。",
+      faq3Q: "Q3. CO2排出係数（kg-CO2/kWh）はどの値を使えばよいですか？",
+      faq3A: "A. 電力会社や国・地域、再エネ契約の有無によって異なるため、詳細条件欄から自社の実際の排出係数（例：0.45など）を自由に入力できる設計にしています。",
+      faq4Q: "Q4. 円（¥）以外のドル（$）やユーロ（€）でも試算できますか？",
+      faq4A: "A. はい。通貨記号プルダウンから ¥ / $ / € / £ / ₩ / R$ を選択でき、ワンタッププリセットを押すと選択中の通貨レートに合わせた現実的な単価・初期投資額へ自動スケーリングされます。",
+      faq5Q: "Q5. 「条件URLをコピー」で送ったデータは外部サーバーに保存されますか？",
+      faq5A: "A. 保存されません。入力数値はURLのクエリパラメータとして文字列化されるだけで、サーバーには一切送信・保管されない安全な仕組みです。",
+      faq6Q: "Q6. 「印刷 / PDF保存」を押すと広告やボタンも印刷されますか？",
+      faq6A: "A. いいえ。印刷専用のスタイル（@media print）により、広告枠や操作ボタン・解説記事を自動的に非表示にし、試算結果・グラフ・感度分析・シナリオ表のみを白背景の稟議レポート形式で出力できます。",
+      disclaimerFull: "【法的免責事項】本シミュレータ（AIサーバー・GPU設備 電力・冷却PUE・発熱量＆クラウド比較ROI即断シミュレータ v2）は、一般的な概算計算式およびユーザー入力値に基づく参考シミュレーションです。算出された消費電力・発熱量・推奨冷房能力（冷凍トン/馬力）・年間CO2排出量・感度分析・投資回収期間（ROI）の正確性・完全性・最新性・法規適合性を保証するものではありません。実際の電気料金契約・設備設計・空調選定・クラウド契約・ESG報告・投資判断にあたっては必ず電力会社・設備設計業者・クラウド事業者等の公式見積もりおよび専門家へご確認ください。本ツールの利用に起因するいかなる損害・不利益についても開発者は一切の責任を負いません。",
+      linkPrivacy: "プライバシーポリシー",
+      contactInfo: "運営・お問い合わせ: kasimayu@orion.ocn.ne.jp",
+      modalTitle: "ご利用にあたって（免責事項・データ保護）",
+      modalBody: "本ツールは完全オフライン完結型（ブラウザ内 LocalStorage 保存のみ）の無料試算シミュレータです。入力した設備投資額・電力単価・クラウド費用などの機密数値が外部サーバーへ送信されることは一切ありません。また、計算結果（消費電力・推奨冷房能力・CO2排出量・感度分析・ROI）はすべて参考目安であり、正確性・法規適合性・投資成果を保証するものではありません。最終判断はユーザー自身の責任で行ってください。",
+      btnCloseModal: "閉じて試算を続ける",
+      txtYears: "年",
+      txtMonths: "ヶ月",
+      txtNoPayback: "期間内未回収",
+      txtCoolingPrefix: "内 冷却空調分: ",
+      txtEmptyTable: "保存されたシナリオはありません。「シナリオ保存・比較」ボタンで追加できます。",
+      txtHvacSub: "約 {hp} 馬力相当 (余裕率 {margin}% 込)",
+      txtCo2Diff: "空冷PUE 1.6比: {diff} t-CO2/年",
+      toastSaved: "シナリオを保存しました",
+      toastCopiedMd: "Markdown稟議表をコピーしました",
+      toastCopiedUrl: "条件付きURLをコピーしました",
+      toastCopiedLink: "ツール紹介URLをコピーしました",
+      toastLoaded: "シナリオを読み込みました",
+      toastUrlLoaded: "共有URLから試算条件を復元しました",
+      toastNoData: "保存済みシナリオがありません",
+      presetSmallName: "小規模: AI推論WS 1台 (空冷 PUE1.6)",
+      presetMidName: "中規模: GPUサーバー 4台 (高効率 PUE1.3)",
+      presetLargeName: "大規模: 液浸冷却ラック 10台 (PUE1.12)",
+      shareText: "AIサーバー・GPU設備の電力・PUE冷却・推奨空調馬力・CO2・クラウド比較ROIを無料試算できるツールです。"
+    },
+    en: {
+      pageTitle: "AI Server & GPU Power, PUE Cooling, HVAC Sizing, CO2 & Cloud ROI Calculator v2",
+      metaDesc: "Free offline calculator for AI server & GPU electricity cost, data center PUE cooling, heat output (BTU/h, TR, HP), CO2 emissions, sensitivity analysis, and on-prem vs cloud ROI.",
+      badgeOffline: "100% Offline & Free",
+      badgeB2B: "Data Center PUE, HVAC & CO2 Calc",
+      appTitle: "AI Server & GPU Power, Cooling PUE, HVAC Sizing & Cloud ROI Calculator v2",
+      langAuto: "AUTO (Detect Language)",
+      btnShare: "Share with Team",
+      noticeBarText: "ℹ️ No sign-up, 100% free. Data stays strictly in your browser (LocalStorage). Power, HVAC sizing, CO2, sensitivity, and ROI figures are rough reference estimates only.",
+      btnOpenTerms: "Terms & Disclaimer",
+      presetTitle: "⚡ One-Tap Presets (Auto-scaled by Currency)",
+      presetSmall: "Small: 1 AI WS (Air Cooling)",
+      presetMid: "Mid: 4 GPU Servers (High-Eff Cooling)",
+      presetLarge: "Large: Immersion Cooling Rack",
+      secInputTitle: "1. Equipment, Power & Cloud Inputs",
+      lblPlanName: "Plan Name / Budget Memo (max 100)",
+      defaultPlanName: "Mid-Scale 4 GPU Servers",
+      lblCurrency: "Currency Symbol",
+      lblPowerUnit: "Power per Unit (TDP)",
+      lblUnitCount: "Number of Units / Racks",
+      lblLoadFactor: "Average Load Factor (%)",
+      lblPue: "Cooling Efficiency PUE",
+      hintPue: "Guide: Air 1.6 / Efficient 1.3 / Immersion 1.1",
+      lblElecRate: "Electricity Rate (per kWh)",
+      lblCapex: "Initial CAPEX (Hardware + Cooling/Power)",
+      lblCloudInst: "Cloud Monthly (GPU Instances)",
+      lblCloudStor: "Cloud Monthly (Storage & Egress)",
+      advSummary: "⚙️ Advanced Settings (Hours, Base Fee, Inflation, Maint, HVAC Margin, CO2)",
+      lblHours: "Operating Hours per Day",
+      lblDays: "Operating Days per Year",
+      lblBaseFee: "Monthly Fixed Demand Fee",
+      lblMaint: "Annual Maintenance Cost",
+      lblInflation: "Annual Electricity Inflation (%)",
+      lblYears: "Evaluation Period (Years)",
+      lblHvacMargin: "HVAC Safety Margin (%)",
+      hintHvacMargin: "Used for recommended cooling capacity (e.g., 20%)",
+      lblCo2Factor: "CO2 Emission Factor (kg-CO2/kWh)",
+      hintCo2Factor: "Adjust based on local grid mix",
+      secResultTitle: "2. Results, HVAC Sizing, CO2 & ROI Analysis",
+      kpiPaybackLabel: "Payback Period (Break-even)",
+      kpiSavingsLabel: "Total Net Savings",
+      kpiElecLabel: "Annual Electricity (incl. PUE)",
+      kpiHeatLabel: "Total Heat Output (for HVAC)",
+      kpiHvacLabel: "Recommended Cooling Capacity",
+      kpiCo2Label: "Annual CO2 Emissions (ESG Est.)",
+      legOnprem: "On-Prem Cumulative Cost",
+      legCloud: "Cloud Cumulative Cost",
+      btnSaveScenario: "Save & Compare Scenario",
+      btnCopyMd: "Copy Markdown Report",
+      btnCopyUrl: "Copy Shareable URL",
+      btnPrint: "Print / Save PDF",
+      disclaimerShort: "Disclaimer: All calculated figures including power consumption, heat output, recommended cooling capacity (TR/HP), CO2 emissions, sensitivity analysis, and ROI are approximate estimates based on user inputs. Accuracy, compliance, and actual utility rates are not guaranteed.",
+      secSensTitle: "3. Electricity Rate Sensitivity Analysis (3 Scenarios)",
+      thSensCase: "Scenario Case",
+      thSensRate: "Applied Rate",
+      thSensElec: "Year 1 Elec Cost",
+      thSensPayback: "Payback Period",
+      thSensSavings: "Net Savings (ROI)",
+      sensLow: "Rate -20% (Lower Cost)",
+      sensBase: "Base Case (Current Input)",
+      sensHigh: "Rate +20% (Surge Risk)",
+      secSavedTitle: "4. Saved Scenarios Comparison (Air vs Immersion vs Cloud)",
+      btnCopyAllMd: "Export Comparison Table (MD)",
+      thPlan: "Plan Name",
+      thPue: "PUE / Heat",
+      thAnnualElec: "Year 1 Elec Cost",
+      thPayback: "Payback Period",
+      thSavings: "Net Savings (ROI)",
+      thAction: "Action",
+      btnDelete: "Delete",
+      btnLoad: "Load",
+      seoH2: "Enterprise AI Infrastructure Guide: GPU Power Cost, PUE, HVAC Sizing & CO2",
+      seoP1: "When deploying AI and deep learning GPU clusters, evaluating raw IT TDP alone is insufficient. Accurate budgeting requires factoring in cooling overhead via PUE (Power Usage Effectiveness), recommended cooling capacity in tons of refrigeration (TR) and horsepower (HP), annual CO2 emissions for ESG reporting, and on-premise vs cloud total cost of ownership (TCO).",
+      guideSec1Title: "1. Why Real-World GPU Budgets & ROI Often Diverge",
+      guideSec1P1: "Many engineering teams estimate operating costs solely from catalog TDP ratings, resulting in unexpected OPEX overruns after deployment.",
+      guideSec1Li1: "Missing cooling overhead (PUE): Nearly all server power becomes heat; at PUE 1.6, cooling consumes an extra 60% of IT power.",
+      guideSec1Li2: "Unbudgeted cloud egress & storage: Comparing only hourly GPU instance rates ignores transfer and persistent storage costs.",
+      guideSec1Li3: "Under-sized HVAC capacity: Installing dense GPU racks without a safety margin (BTU/h, TR, HP) causes thermal throttling.",
+      guideSec2Title: "2. How to Use (3 Steps) & Concrete Simulation Example",
+      guideSec2Step1: "Step 1: Choose a one-tap preset or enter TDP per unit, quantity, load factor, PUE, and initial CAPEX.",
+      guideSec2Step2: "Step 2: Expand Advanced Settings to adjust hours, base demand fee, energy inflation, HVAC margin, and CO2 factor.",
+      guideSec2Step3: "Step 3: Review cooling TR/HP sizing, CO2 output, and sensitivity analysis, then export via URL, Markdown, or PDF.",
+      guideExTitle: "📊 Sample Calculation (4 Mid-Scale GPU Servers, High-Efficiency Cooling)",
+      guideExBody: "[Assumptions] 3.2kW × 4 units at 80% load (10.24kW IT load), 24/7 operation, PUE 1.30, 20% HVAC safety margin, CO2 factor 0.45 kg-CO2/kWh.<br>[Results] Total heat output is 10.24kW (~34,940 BTU/h), recommended cooling is ~3.49 TR (~4.4 HP), and annual CO2 is ~52.5 t-CO2 (saving ~12.1 t-CO2/yr vs PUE 1.6 air cooling).",
+      guideSec3Title: "3. Practical Use Cases by Role",
+      seoP2: "Combine on-premise vs cloud ROI analysis with immediate HVAC sizing and CO2 estimates for procurement approvals and vendor RFQs.",
+      uc1Title: "① AI & LLM Engineering Teams",
+      uc1Desc: "Model 24/7 training loads (80-95%) and stress-test electricity surge risks (+20%) with sensitivity analysis.",
+      uc2Title: "② Data Center Facility Managers",
+      uc2Desc: "Quantify OPEX and CO2 savings when upgrading from air cooling (PUE 1.6) to immersion cooling (PUE 1.12).",
+      uc3Title: "③ University & Research Labs",
+      uc3Desc: "Budget 5-year OPEX accurately with energy inflation before purchasing grant-funded GPU workstations.",
+      uc4Title: "④ System Integrators & Sales Engineers",
+      uc4Desc: "Compare scenarios live during client meetings and export shareable URLs, Markdown tables, or PDF reports.",
+      guideSec4Title: "4. Privacy & 100% Offline Architecture",
+      guideSec4P1: "All calculations run locally in your browser using LocalStorage. No financial, utility, or CAPEX data is transmitted to external servers.",
+      guideSec5Title: "5. Frequently Asked Questions (FAQ)",
+      faq1Q: "Q1. What PUE value should I enter?",
+      faq1A: "A. Typical office server rooms range from 1.5 to 1.7, modern efficient data centers from 1.2 to 1.35, and liquid/immersion cooling systems from 1.08 to 1.15.",
+      faq2Q: "Q2. How are cooling TR and HP calculated?",
+      faq2A: "A. Effective IT heat (kW) is multiplied by your safety margin (default 20%), then converted using 1 TR ≈ 3.517 kW and 1 commercial HP ≈ 2.8 kW.",
+      faq3Q: "Q3. What CO2 emission factor should I use?",
+      faq3A: "A. Grid factors vary by country and renewable energy contracts. Enter your utility's official kg-CO2/kWh value in Advanced Settings.",
+      faq4Q: "Q4. Can I calculate in USD, EUR, or other currencies?",
+      faq4A: "A. Yes. Select ¥, $, €, £, ₩, or R$. Presets automatically scale realistic CAPEX and utility prices to the selected currency.",
+      faq5Q: "Q5. Are shared URL parameters stored on a server?",
+      faq5A: "A. No. Parameters are encoded only within the URL query string and read locally by the recipient's browser.",
+      faq6Q: "Q6. Are ads and buttons hidden when printing to PDF?",
+      faq6A: "A. Yes. Our @media print stylesheet outputs a clean white-background executive report without ads or navigation controls.",
+      disclaimerFull: "Legal Disclaimer: This simulator provides approximate calculations based on user-supplied parameters. It does not guarantee exact utility bills, equipment performance, HVAC compliance, ESG audit figures, or financial returns. Always consult certified engineers and official vendor quotes before making capital decisions.",
+      linkPrivacy: "Privacy Policy",
+      contactInfo: "Contact: kasimayu@orion.ocn.ne.jp",
+      modalTitle: "Terms of Use & Data Privacy",
+      modalBody: "This tool operates 100% offline in your browser using LocalStorage. Your confidential inputs are never sent to external servers. All calculated power, HVAC, CO2, sensitivity, and ROI metrics are rough reference estimates only.",
+      btnCloseModal: "Close & Continue",
+      txtYears: "yr",
+      txtMonths: "mo",
+      txtNoPayback: "Not within period",
+      txtCoolingPrefix: "Cooling overhead: ",
+      txtEmptyTable: "No saved scenarios yet. Click 'Save & Compare Scenario' to add one.",
+      txtHvacSub: "~{hp} HP equiv. (incl. {margin}% margin)",
+      txtCo2Diff: "vs Air PUE 1.6: {diff} t-CO2/yr",
+      toastSaved: "Scenario saved",
+      toastCopiedMd: "Markdown report copied",
+      toastCopiedUrl: "Shareable URL copied",
+      toastCopiedLink: "Tool URL copied",
+      toastLoaded: "Scenario loaded",
+      toastUrlLoaded: "Parameters loaded from shared URL",
+      toastNoData: "No saved scenarios to export",
+      presetSmallName: "Small: 1 AI WS (Air PUE 1.6)",
+      presetMidName: "Mid: 4 GPU Servers (Eff PUE 1.3)",
+      presetLargeName: "Large: 10 Immersion Racks (PUE 1.12)",
+      shareText: "Free AI Server & GPU Power, PUE Cooling, HVAC Sizing, CO2 & Cloud ROI Calculator."
+    },
+    "zh-CN": {
+      pageTitle: "AI服务器与GPU设备 电力・冷却PUE・空调匹数・CO2与云对比ROI模拟器 v2",
+      metaDesc: "免费离线计算AI服务器与GPU功耗、PUE冷却成本、发热量(BTU/h、冷吨、匹数)、CO2排放量、电价敏感性分析与本地部署ROI。",
+      badgeOffline: "100% 离线运行・免费",
+      badgeB2B: "数据中心 PUE・空调・CO2测算",
+      appTitle: "AI服务器・GPU设备「电力・PUE・空调制冷・CO2与云对比ROI」模拟器 v2",
+      langAuto: "AUTO (自动检测语言)",
+      btnShare: "分享给同事",
+      noticeBarText: "ℹ️ 无需注册，完全免费。数据仅保存在本地浏览器(LocalStorage)，不会上传。电力、空调匹数、CO2及ROI仅供参考。",
+      btnOpenTerms: "使用条款与免责",
+      presetTitle: "⚡ 一键配置预设（随货币单位自动换算）",
+      presetSmall: "小规模：1台AI工作站・风冷",
+      presetMid: "中规模：4台GPU服务器・高效空调",
+      presetLarge: "大规模：浸没式液冷机柜",
+      secInputTitle: "1. 设备・电力・云对比条件",
+      lblPlanName: "方案名称与预算备注 (限100字)",
+      defaultPlanName: "中规模4台GPU集群方案",
+      lblCurrency: "货币符号",
+      lblPowerUnit: "单台功耗 (TDP)",
+      lblUnitCount: "数量 (台 / 机柜)",
+      lblLoadFactor: "平均负载率 (%)",
+      lblPue: "冷却效率 PUE",
+      hintPue: "参考: 风冷1.6 / 高效空调1.3 / 浸没液冷1.1",
+      lblElecRate: "电价 (每kWh)",
+      lblCapex: "初期投入 (设备+配电与冷却)",
+      lblCloudInst: "对比云月费 (实例)",
+      lblCloudStor: "对比云月费 (存储与流量)",
+      advSummary: "⚙️ 高级设置（运行时长・基本电费・涨幅・维保・空调余量・CO2系数）",
+      lblHours: "每日运行时间 (小时)",
+      lblDays: "年运行天数 (天)",
+      lblBaseFee: "每月固定基本电费",
+      lblMaint: "年维保费用",
+      lblInflation: "年电价涨幅 (%)",
+      lblYears: "测算年数 (年)",
+      lblHvacMargin: "空调安全余量 (%)",
+      hintHvacMargin: "用于计算推荐制冷能力 (如20%)",
+      lblCo2Factor: "CO2排放系数 (kg-CO2/kWh)",
+      hintCo2Factor: "可按地区电网自由调整",
+      secResultTitle: "2. 测算结果・空调选型・CO2与ROI分析",
+      kpiPaybackLabel: "投资回收期 (盈亏平衡点)",
+      kpiSavingsLabel: "周期内总节省金额",
+      kpiElecLabel: "年实际电费 (含PUE冷却)",
+      kpiHeatLabel: "总发热量 (空调估算用)",
+      kpiHvacLabel: "推荐制冷能力 (含安全余量)",
+      kpiCo2Label: "年CO2排放量 (ESG参考)",
+      legOnprem: "本地部署累计成本",
+      legCloud: "云端累计成本",
+      btnSaveScenario: "保存并对比方案",
+      btnCopyMd: "复制Markdown报告",
+      btnCopyUrl: "复制条件链接URL",
+      btnPrint: "打印 / 保存PDF",
+      disclaimerShort: "※免责声明：所有功耗、发热量、推荐制冷能力(冷吨/匹数)、CO2排放量、敏感性分析及ROI均为参考估算值，不保证绝对准确性或投资回报。",
+      secSensTitle: "3. 电价敏感性分析（3种情景同时对比）",
+      thSensCase: "对比情景",
+      thSensRate: "适用电价",
+      thSensElec: "首年电费",
+      thSensPayback: "回收期",
+      thSensSavings: "节省额 (ROI)",
+      sensLow: "电价 -20% (下降情景)",
+      sensBase: "基准情景 (当前输入)",
+      sensHigh: "电价 +20% (上涨风险)",
+      secSavedTitle: "4. 已保存方案对比（风冷 vs 液冷 vs 云）",
+      btnCopyAllMd: "导出对比表(MD)",
+      thPlan: "方案名称",
+      thPue: "PUE / 发热",
+      thAnnualElec: "首年电费",
+      thPayback: "回收期",
+      thSavings: "节省额 (ROI)",
+      thAction: "操作",
+      btnDelete: "删除",
+      btnLoad: "载入",
+      seoH2: "AI基础设施实战指南：GPU服务器电费・PUE・空调匹数与CO2测算",
+      seoP1: "部署AI GPU服务器时，除IT设备本身功耗外，必须综合评估冷却PUE、机房空调制冷能力(冷吨TR与匹数HP)、ESG报告所需的CO2排放量以及本地部署与云端的ROI差异。",
+      guideSec1Title: "1. 实际预算与ROI偏差的主要原因",
+      guideSec1P1: "仅按标称TDP估算会导致运维成本严重超支。",
+      guideSec1Li1: "忽略冷却PUE：风冷PUE 1.6意味着额外增加60%空调电耗。",
+      guideSec1Li2: "忽略云端出口流量与存储费用。",
+      guideSec1Li3: "未计入空调安全余量导致机房过热降频。",
+      guideSec2Title: "2. 使用步骤与计算示例",
+      guideSec2Step1: "步骤1：选择预设或输入单台TDP、数量、负载率、PUE及初期投入。",
+      guideSec2Step2: "步骤2：在高级设置中调整电费涨幅、空调余量及CO2系数。",
+      guideSec2Step3: "步骤3：查看制冷能力、CO2排放与敏感性分析，并导出报告。",
+      guideExTitle: "📊 计算示例（4台GPU服务器・高效空调）",
+      guideExBody: "3.2kW×4台（80%负载=10.24kW），PUE 1.30，20%余量下推荐制冷约3.49冷吨（约4.4匹），年CO2约52.5吨。",
+      guideSec3Title: "3. 典型应用场景",
+      seoP2: "一站式满足内部审批、空调选型询价与ESG测算需求。",
+      uc1Title: "① AI研发与大模型训练团队",
+      uc1Desc: "验证电价上涨20%风险下的TCO。",
+      uc2Title: "② 数据中心运维管理员",
+      uc2Desc: "对比风冷改造浸没液冷的节电与减碳收益。",
+      uc3Title: "③ 高校实验室预算负责人",
+      uc3Desc: "提前规划未来5年运维电费预算。",
+      uc4Title: "④ 集成商与售前工程师",
+      uc4Desc: "现场生成对比URL、Markdown表格与PDF报告。",
+      guideSec4Title: "4. 数据安全与离线设计",
+      guideSec4P1: "全部计算均在浏览器本地LocalStorage完成，零数据外传。",
+      guideSec5Title: "5. 常见问题 (FAQ)",
+      faq1Q: "Q1. PUE通常填多少？",
+      faq1A: "A. 普通风冷1.5~1.7，高效数据中心1.2~1.35，浸没液冷1.08~1.15。",
+      faq2Q: "Q2. 冷吨(TR)与匹数(HP)如何换算？",
+      faq2A: "A. 1冷吨≈3.517kW，商用空调1匹≈2.8kW（含安全余量）。",
+      faq3Q: "Q3. CO2系数如何取值？",
+      faq3A: "A. 可根据当地电网或绿电合同在高级设置中自定义。",
+      faq4Q: "Q4. 支持美元或欧元吗？",
+      faq4A: "A. 支持 ¥ / $ / € / £ / ₩ / R$，预设自动按汇率缩放。",
+      faq5Q: "Q5. 条件链接URL会上传服务器吗？",
+      faq5A: "A. 不会，仅编码于URL参数中。",
+      faq6Q: "Q6. 打印PDF时会打印广告吗？",
+      faq6A: "A. 不会，打印样式会自动隐藏广告与按钮。",
+      disclaimerFull: "【法律免责声明】本工具仅提供参考估算，不保证实际电费、设备性能、合规性或投资收益。最终决策请咨询专业机构与官方报价。",
+      linkPrivacy: "隐私政策",
+      contactInfo: "联系邮箱: kasimayu@orion.ocn.ne.jp",
+      modalTitle: "使用条款与隐私说明",
+      modalBody: "本工具100%离线运行，输入数据仅保存在本地浏览器(LocalStorage)，绝不上传服务器。测算结果仅供参考。",
+      btnCloseModal: "关闭并继续",
+      txtYears: "年",
+      txtMonths: "个月",
+      txtNoPayback: "周期内未回收",
+      txtCoolingPrefix: "其中冷却空调: ",
+      txtEmptyTable: "暂无保存的方案。",
+      txtHvacSub: "约 {hp} 匹 (含 {margin}% 余量)",
+      txtCo2Diff: "较风冷PUE 1.6: {diff} t-CO2/年",
+      toastSaved: "方案已保存",
+      toastCopiedMd: "已复制Markdown报告",
+      toastCopiedUrl: "已复制条件链接URL",
+      toastCopiedLink: "已复制工具链接",
+      toastLoaded: "已载入方案",
+      toastUrlLoaded: "已从分享链接恢复条件",
+      toastNoData: "暂无可导出的方案",
+      presetSmallName: "小规模: 1台AI工作站 (PUE 1.6)",
+      presetMidName: "中规模: 4台GPU服务器 (PUE 1.3)",
+      presetLargeName: "大规模: 10台液冷机柜 (PUE 1.12)",
+      shareText: "免费AI服务器功耗・PUE冷却・空调匹数・CO2与云对比ROI模拟器。"
+    },
+    ko: {
+      pageTitle: "AI 서버·GPU 전력·냉각 PUE·에어컨 용량·CO2 및 클라우드 비교 ROI 시뮬레이터 v2",
+      metaDesc: "AI 서버·GPU 소비전력, PUE 냉각 비용, 발열량(BTU/h, 냉동톤, 마력), CO2 배출량, 민감도 분석 및 클라우드 비교 ROI 오프라인 계산기.",
+      badgeOffline: "100% 오프라인·무료",
+      badgeB2B: "데이터센터 PUE·공조·CO2 계산",
+      appTitle: "AI 서버·GPU「전력·PUE·공조 용량·CO2 및 클라우드 비교 ROI」시뮬레이터 v2",
+      langAuto: "AUTO (자동 언어 감지)",
+      btnShare: "동료에게 공유",
+      noticeBarText: "ℹ️ 회원가입 불필요·무료. 입력 데이터는 로컬 브라우저(LocalStorage)에만 저장되며 외부로 전송되지 않습니다.",
+      btnOpenTerms: "이용약관·면책사항",
+      presetTitle: "⚡ 원탭 구성 프리셋 (통화 자동 연동)",
+      presetSmall: "소규모: AI 워크스테이션 1대 (공랭)",
+      presetMid: "중규모: GPU 서버 4대 (고효율 공조)",
+      presetLarge: "대규모: 액침냉각 랙 구성",
+      secInputTitle: "1. 장비·전력·클라우드 비교 조건",
+      lblPlanName: "구성 플랜명·예산 메모 (최대 100자)",
+      defaultPlanName: "중규모 GPU 클러스터 4대안",
+      lblCurrency: "통화 기호",
+      lblPowerUnit: "1대당 소비전력 (TDP)",
+      lblUnitCount: "도입 대수 (대 / 랙)",
+      lblLoadFactor: "평균 부하율 (%)",
+      lblPue: "냉각 효율 PUE",
+      hintPue: "기준: 공랭 1.6 / 고효율 1.3 / 액침 1.1",
+      lblElecRate: "전력 단가 (1kWh당)",
+      lblCapex: "초기 도입비 (장비+전원·냉각 공사)",
+      lblCloudInst: "비교 클라우드 월비용 (인스턴스)",
+      lblCloudStor: "비교 클라우드 월비용 (스토리지·전송)",
+      advSummary: "⚙️ 상세 조건 (가동시간·기본요금·상승률·유지보수·여유율·CO2 계수)",
+      lblHours: "일일 가동 시간 (시간)",
+      lblDays: "연간 가동 일수 (일)",
+      lblBaseFee: "월 고정 기본요금",
+      lblMaint: "연간 유지보수 비용",
+      lblInflation: "연간 전기요금 상승률 (%)",
+      lblYears: "시산 기간 (년)",
+      lblHvacMargin: "공조 안전 여유율 (%)",
+      hintHvacMargin: "권장 냉방 능력 계산용 (예: 20%)",
+      lblCo2Factor: "CO2 배출계수 (kg-CO2/kWh)",
+      hintCo2Factor: "지역 전력 기준에 맞게 변경 가능",
+      secResultTitle: "2. 시산 결과·공조 용량·CO2·ROI 분석",
+      kpiPaybackLabel: "투자 회수 기간 (손익분기점)",
+      kpiSavingsLabel: "총 비용 절감액",
+      kpiElecLabel: "실질 연간 전기요금 (PUE 포함)",
+      kpiHeatLabel: "총 발열량 (공조 산정용)",
+      kpiHvacLabel: "권장 냉방 능력 (여유율 포함)",
+      kpiCo2Label: "연간 CO2 배출량 (ESG 참고)",
+      legOnprem: "온프레미스 누적 비용",
+      legCloud: "클라우드 누적 비용",
+      btnSaveScenario: "시나리오 저장·비교",
+      btnCopyMd: "Markdown 보고서 복사",
+      btnCopyUrl: "조건 URL 복사",
+      btnPrint: "인쇄 / PDF 저장",
+      disclaimerShort: "※면책사항: 소비전력, 발열량, 권장 냉방능력(냉동톤/마력), CO2 배출량, 민감도 분석 및 ROI 결과는 참고용 추정치입니다.",
+      secSensTitle: "3. 전력 단가 민감도 분석 (3개 시나리오 비교)",
+      thSensCase: "비교 케이스",
+      thSensRate: "적용 단가",
+      thSensElec: "초년도 전기료",
+      thSensPayback: "회수 기간",
+      thSensSavings: "절감액 (ROI)",
+      sensLow: "전력단가 -20% (하락)",
+      sensBase: "기준 케이스 (현재 입력)",
+      sensHigh: "전력단가 +20% (급등 리스크)",
+      secSavedTitle: "4. 저장된 시나리오 비교",
+      btnCopyAllMd: "비교표 Markdown 출력",
+      thPlan: "플랜명",
+      thPue: "PUE / 발열량",
+      thAnnualElec: "초년도 전기료",
+      thPayback: "회수 기간",
+      thSavings: "절감액 (ROI)",
+      thAction: "관리",
+      btnDelete: "삭제",
+      btnLoad: "불러오기",
+      seoH2: "AI 인프라 실무 가이드: GPU 전기요금·PUE·공조 마력 및 CO2 계산",
+      seoP1: "AI GPU 서버 도입 시 IT 전력뿐만 아니라 냉각 PUE, 공조 냉동톤(TR)/마력(HP), ESG용 CO2 배출량을 함께 산정해야 합니다.",
+      guideSec1Title: "1. 예산과 ROI가 어긋나는 주요 원인",
+      guideSec1P1: "카탈로그 TDP만으로 계산하면 실제 운영비가 초과됩니다.",
+      guideSec1Li1: "냉각 전력(PUE) 누락: 공랭 PUE 1.6은 IT 전력의 60%가 추가 소모됩니다.",
+      guideSec1Li2: "클라우드 데이터 전송료 및 스토리지 비용 누락.",
+      guideSec1Li3: "공조 안전 여유율 미반영으로 인한 열 스로틀링.",
+      guideSec2Title: "2. 사용법 및 계산 예시",
+      guideSec2Step1: "단계1: 프리셋 선택 또는 TDP, 대수, 부하율, PUE, 초기비용 입력.",
+      guideSec2Step2: "단계2: 상세 조건에서 상승률, 공조 여유율, CO2 계수 조정.",
+      guideSec2Step3: "단계3: 결과 확인 후 URL, Markdown, PDF로 보고서 출력.",
+      guideExTitle: "📊 계산 예시 (중규모 GPU 4대·고효율 공조)",
+      guideExBody: "3.2kW×4대(부하 80%=10.24kW), PUE 1.30, 여유율 20% 기준 권장 냉방 약 3.49 냉동톤(약 4.4마력), 연 CO2 약 52.5t.",
+      guideSec3Title: "3. 활용 사례",
+      seoP2: "내부 품의서 작성부터 설비 견적 요청까지 한 번에 활용하세요.",
+      uc1Title: "① AI 개발·LLM 학습 팀",
+      uc1Desc: "전기요금 20% 상승 리스크까지 반영한 TCO 검증.",
+      uc2Title: "② 데이터센터 설비 관리자",
+      uc2Desc: "공랭에서 액침냉각 전환 시 절감액 및 탄소 감축량 확인.",
+      uc3Title: "③ 대학·연구소 예산 담당자",
+      uc3Desc: "5년간 유지비(OPEX) 사전 예산 편성.",
+      uc4Title: "④ SI·하드웨어 제안 엔지니어",
+      uc4Desc: "미팅 중 실시간 URL/Markdown/PDF 보고서 출력.",
+      guideSec4Title: "4. 보안 및 100% 오프라인 설계",
+      guideSec4P1: "모든 데이터는 브라우저 LocalStorage에만 저장되며 외부 전송이 없습니다.",
+      guideSec5Title: "5. 자주 묻는 질문 (FAQ)",
+      faq1Q: "Q1. PUE 값은 얼마를 입력하나요?",
+      faq1A: "A. 일반 공랭 1.5~1.7, 고효율 데이터센터 1.2~1.35, 액침냉각 1.08~1.15가 일반적입니다.",
+      faq2Q: "Q2. 냉동톤(TR)과 마력(HP) 환산 기준은?",
+      faq2A: "A. 1TR≒3.517kW, 상업용 에어컨 1HP≒2.8kW 기준입니다.",
+      faq3Q: "Q3. CO2 배출계수는 무엇을 쓰나요?",
+      faq3A: "A. 전력사 및 재생에너지 계약에 맞춰 상세 조건에서 직접 입력할 수 있습니다.",
+      faq4Q: "Q4. 달러·유로 등 타 통화도 지원하나요?",
+      faq4A: "A. 네, ¥ / $ / € / £ / ₩ / R$ 를 지원합니다.",
+      faq5Q: "Q5. 공유 URL 데이터는 서버에 저장되나요?",
+      faq5A: "A. 아니요, URL 쿼리 문자열로만 전달됩니다.",
+      faq6Q: "Q6. 인쇄 시 광고도 출력되나요?",
+      faq6A: "A. 아니요, 인쇄 전용 스타일로 광고와 버튼은 자동 숨김 처리됩니다.",
+      disclaimerFull: "【법적 면책사항】본 시뮬레이터의 계산 결과는 참고 추정치이며 실제 요금이나 투자 성과를 보장하지 않습니다.",
+      linkPrivacy: "개인정보처리방침",
+      contactInfo: "문의: kasimayu@orion.ocn.ne.jp",
+      modalTitle: "이용 안내 (면책사항·데이터 보호)",
+      modalBody: "본 도구는 100% 오프라인(LocalStorage)으로 동작하며 입력값은 외부로 전송되지 않습니다.",
+      btnCloseModal: "닫고 계속하기",
+      txtYears: "년",
+      txtMonths: "개월",
+      txtNoPayback: "기간 내 미회수",
+      txtCoolingPrefix: "냉각 공조분: ",
+      txtEmptyTable: "저장된 시나리오가 없습니다.",
+      txtHvacSub: "약 {hp} 마력 상당 (여유율 {margin}% 포함)",
+      txtCo2Diff: "공랭 PUE 1.6 대비: {diff} t-CO2/년",
+      toastSaved: "시나리오가 저장되었습니다",
+      toastCopiedMd: "Markdown 보고서를 복사했습니다",
+      toastCopiedUrl: "조건 URL을 복사했습니다",
+      toastCopiedLink: "도구 URL을 복사했습니다",
+      toastLoaded: "시나리오를 불러왔습니다",
+      toastUrlLoaded: "공유 URL에서 조건을 복원했습니다",
+      toastNoData: "내보낼 시나리오가 없습니다",
+      presetSmallName: "소규모: AI WS 1대 (PUE 1.6)",
+      presetMidName: "중규모: GPU 서버 4대 (PUE 1.3)",
+      presetLargeName: "대규모: 액침 랙 10대 (PUE 1.12)",
+      shareText: "무료 AI 서버·GPU 전력·PUE·공조 마력·CO2·클라우드 비교 ROI 계산기"
+    },
+es: {
+      pageTitle: "Calculadora de Energía, PUE, Climatización HVAC, CO2 y ROI para Servidores IA v2",
+      metaDesc: "Calcula gratis y sin conexión el consumo de servidores GPU, enfriamiento PUE, BTU/h, TR, HP, emisiones CO2, sensibilidad y ROI frente a la nube.",
+      badgeOffline: "100% Offline y Gratis",
+      badgeB2B: "Cálculo PUE, HVAC y CO2",
+      appTitle: "Simulador de Energía, PUE, Climatización, CO2 y ROI Cloud para GPU/IA v2",
+      langAuto: "AUTO (Detectar Idioma)",
+      btnShare: "Compartir con Equipo",
+      noticeBarText: "ℹ️ Sin registro y gratis. Los datos solo se guardan en su navegador (LocalStorage). Todos los resultados son estimaciones de referencia.",
+      btnOpenTerms: "Términos y Aviso",
+      presetTitle: "⚡ Preajustes Rápidos (Escalados por Moneda)",
+      presetSmall: "Pequeño: 1 WS IA (Aire)",
+      presetMid: "Medio: 4 GPU (Alta Eficiencia)",
+      presetLarge: "Grande: Rack Inmersión",
+      secInputTitle: "1. Datos de Equipo, Energía y Nube",
+      lblPlanName: "Nombre del Plan / Nota (máx 100)",
+      defaultPlanName: "Clúster Medio 4 GPU",
+      lblCurrency: "Moneda",
+      lblPowerUnit: "Potencia por Unidad (TDP)",
+      lblUnitCount: "Cantidad (Unidades / Racks)",
+      lblLoadFactor: "Factor de Carga Promedio (%)",
+      lblPue: "Eficiencia de Enfriamiento PUE",
+      hintPue: "Guía: Aire 1.6 / Eficiente 1.3 / Inmersión 1.1",
+      lblElecRate: "Tarifa Eléctrica (por kWh)",
+      lblCapex: "Inversión Inicial CAPEX",
+      lblCloudInst: "Nube Mensual (Instancias)",
+      lblCloudStor: "Nube Mensual (Almacenamiento/Red)",
+      advSummary: "⚙️ Opciones Avanzadas (Horas, Cuota Fija, Inflación, Margen HVAC, CO2)",
+      lblHours: "Horas por Día",
+      lblDays: "Días por Año",
+      lblBaseFee: "Cargo Fijo Mensual",
+      lblMaint: "Mantenimiento Anual",
+      lblInflation: "Inflación Eléctrica Anual (%)",
+      lblYears: "Período de Evaluación (Años)",
+      lblHvacMargin: "Margen de Seguridad HVAC (%)",
+      hintHvacMargin: "Para capacidad recomendada (ej. 20%)",
+      lblCo2Factor: "Factor CO2 (kg-CO2/kWh)",
+      hintCo2Factor: "Ajuste según red eléctrica local",
+      secResultTitle: "2. Resultados, HVAC, CO2 y Análisis ROI",
+      kpiPaybackLabel: "Período de Recuperación",
+      kpiSavingsLabel: "Ahorro Total Neto",
+      kpiElecLabel: "Electricidad Anual (con PUE)",
+      kpiHeatLabel: "Calor Total Generado (HVAC)",
+      kpiHvacLabel: "Capacidad Recomendada (TR/HP)",
+      kpiCo2Label: "Emisiones CO2 Anuales (ESG)",
+      legOnprem: "Costo Acumulado Local",
+      legCloud: "Costo Acumulado Nube",
+      btnSaveScenario: "Guardar y Comparar",
+      btnCopyMd: "Copiar Tabla Markdown",
+      btnCopyUrl: "Copiar URL de Condiciones",
+      btnPrint: "Imprimir / Guardar PDF",
+      disclaimerShort: "Aviso: Consumo, BTU/h, TR/HP, CO2, sensibilidad y ROI son estimaciones aproximadas basadas en sus datos.",
+      secSensTitle: "3. Análisis de Sensibilidad Eléctrica (3 Escenarios)",
+      thSensCase: "Caso",
+      thSensRate: "Tarifa",
+      thSensElec: "Elec. Año 1",
+      thSensPayback: "Recuperación",
+      thSensSavings: "Ahorro (ROI)",
+      sensLow: "Tarifa -20% (Baja)",
+      sensBase: "Caso Base (Actual)",
+      sensHigh: "Tarifa +20% (Riesgo)",
+      secSavedTitle: "4. Escenarios Guardados",
+      btnCopyAllMd: "Exportar Tabla (MD)",
+      thPlan: "Plan",
+      thPue: "PUE / Calor",
+      thAnnualElec: "Elec. Año 1",
+      thPayback: "Recuperación",
+      thSavings: "Ahorro (ROI)",
+      thAction: "Acción",
+      btnDelete: "Borrar",
+      btnLoad: "Cargar",
+      seoH2: "Guía Práctica IA: Costo Eléctrico GPU, PUE, HVAC y CO2",
+      seoP1: "Al implementar servidores GPU para IA, es esencial calcular el enfriamiento PUE, la capacidad HVAC (TR/HP), las emisiones CO2 y el ROI frente a la nube.",
+      guideSec1Title: "1. Por qué divergen los presupuestos",
+      guideSec1P1: "Estimar solo con el TDP del catálogo genera sobrecostos inesperados.",
+      guideSec1Li1: "Omitir el PUE: un PUE de 1.6 implica un 60% extra en aire acondicionado.",
+      guideSec1Li2: "Ignorar tráfico de salida y almacenamiento en la nube.",
+      guideSec1Li3: "Falta de margen de seguridad en climatización.",
+      guideSec2Title: "2. Uso y Ejemplo",
+      guideSec2Step1: "Paso 1: Elija un preajuste o ingrese TDP, cantidad, PUE y CAPEX.",
+      guideSec2Step2: "Paso 2: Ajuste margen HVAC y factor CO2 en Opciones Avanzadas.",
+      guideSec2Step3: "Paso 3: Exporte el informe por URL, Markdown o PDF.",
+      guideExTitle: "📊 Ejemplo (4 Servidores GPU)",
+      guideExBody: "3.2kW × 4 (80% carga = 10.24kW), PUE 1.30, margen 20%: ~3.49 TR (~4.4 HP) y ~52.5 t-CO2/año.",
+      guideSec3Title: "3. Casos de Uso",
+      seoP2: "Ideal para aprobaciones internas y solicitudes de cotización HVAC.",
+      uc1Title: "① Equipos de IA y LLM",
+      uc1Desc: "Evalúe el riesgo de alza eléctrica del +20%.",
+      uc2Title: "② Centros de Datos",
+      uc2Desc: "Compare aire vs refrigeración por inmersión.",
+      uc3Title: "③ Universidades y Laboratorios",
+      uc3Desc: "Planifique OPEX a 5 años.",
+      uc4Title: "④ Integradores e Ingenieros",
+      uc4Desc: "Exporte URLs y reportes PDF en reuniones.",
+      guideSec4Title: "4. Privacidad 100% Offline",
+      guideSec4P1: "Todo se procesa en LocalStorage sin envíos a servidores.",
+      guideSec5Title: "5. Preguntas Frecuentes (FAQ)",
+      faq1Q: "P1. ¿Qué PUE debo usar?",
+      faq1A: "R. Aire 1.5–1.7, eficiente 1.2–1.35, inmersión 1.08–1.15.",
+      faq2Q: "P2. ¿Cómo se calculan TR y HP?",
+      faq2A: "R. 1 TR ≈ 3.517 kW y 1 HP comercial ≈ 2.8 kW.",
+      faq3Q: "P3. ¿Qué factor CO2 usar?",
+      faq3A: "R. Ingrese el factor kg-CO2/kWh oficial de su proveedor eléctrico.",
+      faq4Q: "P4. ¿Admite otras monedas?",
+      faq4A: "R. Sí: ¥, $, €, £, ₩, R$.",
+      faq5Q: "P5. ¿La URL compartida se guarda en un servidor?",
+      faq5A: "R. No, solo en la cadena de consulta de la URL.",
+      faq6Q: "P6. ¿Se imprimen los anuncios en PDF?",
+      faq6A: "R. No, @media print los oculta automáticamente.",
+      disclaimerFull: "Aviso Legal: Todos los cálculos son estimaciones aproximadas. Consulte siempre con ingenieros certificados y proveedores oficiales.",
+      linkPrivacy: "Política de Privacidad",
+      contactInfo: "Contacto: kasimayu@orion.ocn.ne.jp",
+      modalTitle: "Términos de Uso y Privacidad",
+      modalBody: "Funciona 100% offline con LocalStorage. Ningún dato se envía a servidores externos.",
+      btnCloseModal: "Cerrar",
+      txtYears: "a",
+      txtMonths: "m",
+      txtNoPayback: "Fuera de plazo",
+      txtCoolingPrefix: "Enfriamiento: ",
+      txtEmptyTable: "No hay escenarios guardados.",
+      txtHvacSub: "~{hp} HP equiv. (margen {margin}%)",
+      txtCo2Diff: "vs Aire PUE 1.6: {diff} t-CO2/año",
+      toastSaved: "Escenario guardado",
+      toastCopiedMd: "Markdown copiado",
+      toastCopiedUrl: "URL copiada",
+      toastCopiedLink: "Enlace copiado",
+      toastLoaded: "Escenario cargado",
+      toastUrlLoaded: "Parámetros cargados desde URL",
+      toastNoData: "Sin escenarios para exportar",
+      presetSmallName: "Pequeño: 1 WS IA (PUE 1.6)",
+      presetMidName: "Medio: 4 GPU (PUE 1.3)",
+      presetLargeName: "Grande: 10 Racks Inmersión (PUE 1.12)",
+      shareText: "Calculadora gratuita de Energía GPU, PUE, HVAC, CO2 y ROI Cloud."
+    },
+    pt: {
+      pageTitle: "Calculadora de Energia, PUE, HVAC, CO2 e ROI para Servidores IA v2",
+      metaDesc: "Calcule grátis e offline o consumo de servidores GPU, PUE, BTU/h, TR, HP, CO2, sensibilidade e ROI em relação à nuvem.",
+      badgeOffline: "100% Offline e Grátis",
+      badgeB2B: "Cálculo PUE, HVAC e CO2",
+      appTitle: "Simulador de Energia, PUE, Climatização, CO2 e ROI Cloud para GPU/IA v2",
+      langAuto: "AUTO (Detectar Idioma)",
+      btnShare: "Compartilhar",
+      noticeBarText: "ℹ️ Sem cadastro e grátis. Os dados ficam apenas no seu navegador (LocalStorage).",
+      btnOpenTerms: "Termos e Aviso",
+      presetTitle: "⚡ Predefinições Rápidas (Ajustadas pela Moeda)",
+      presetSmall: "Pequeno: 1 WS IA (Ar)",
+      presetMid: "Médio: 4 GPU (Alta Eficiência)",
+      presetLarge: "Grande: Rack Imersão",
+      secInputTitle: "1. Equipamento, Energia e Nuvem",
+      lblPlanName: "Nome do Plano / Nota (máx 100)",
+      defaultPlanName: "Cluster Médio 4 GPU",
+      lblCurrency: "Moeda",
+      lblPowerUnit: "Potência por Unidade (TDP)",
+      lblUnitCount: "Quantidade (Unidades / Racks)",
+      lblLoadFactor: "Carga Média (%)",
+      lblPue: "Eficiência PUE",
+      hintPue: "Guia: Ar 1.6 / Eficiente 1.3 / Imersão 1.1",
+      lblElecRate: "Tarifa Elétrica (por kWh)",
+      lblCapex: "Investimento Inicial CAPEX",
+      lblCloudInst: "Nuvem Mensal (Instâncias)",
+      lblCloudStor: "Nuvem Mensal (Storage/Tráfego)",
+      advSummary: "⚙️ Configurações Avançadas (Horas, Taxa Fixa, Inflação, HVAC, CO2)",
+      lblHours: "Horas por Dia",
+      lblDays: "Dias por Ano",
+      lblBaseFee: "Taxa Fixa Mensal",
+      lblMaint: "Manutenção Anual",
+      lblInflation: "Inflação Elétrica Anual (%)",
+      lblYears: "Período de Análise (Anos)",
+      lblHvacMargin: "Margem de Segurança HVAC (%)",
+      hintHvacMargin: "Para capacidade recomendada (ex. 20%)",
+      lblCo2Factor: "Fator CO2 (kg-CO2/kWh)",
+      hintCo2Factor: "Ajuste conforme a matriz local",
+      secResultTitle: "2. Resultados, HVAC, CO2 e ROI",
+      kpiPaybackLabel: "Payback (Retorno)",
+      kpiSavingsLabel: "Economia Total Líquida",
+      kpiElecLabel: "Eletricidade Anual (com PUE)",
+      kpiHeatLabel: "Calor Total Gerado (HVAC)",
+      kpiHvacLabel: "Capacidade Recomendada (TR/HP)",
+      kpiCo2Label: "Emissões CO2 Anuais (ESG)",
+      legOnprem: "Custo Acumulado Local",
+      legCloud: "Custo Acumulado Nuvem",
+      btnSaveScenario: "Salvar e Comparar",
+      btnCopyMd: "Copiar Tabela Markdown",
+      btnCopyUrl: "Copiar URL das Condições",
+      btnPrint: "Imprimir / Salvar PDF",
+      disclaimerShort: "Aviso: Valores de energia, BTU/h, TR/HP, CO2, sensibilidade e ROI são estimativas aproximadas.",
+      secSensTitle: "3. Análise de Sensibilidade Elétrica (3 Cenários)",
+      thSensCase: "Cenário",
+      thSensRate: "Tarifa",
+      thSensElec: "Energia Ano 1",
+      thSensPayback: "Payback",
+      thSensSavings: "Economia (ROI)",
+      sensLow: "Tarifa -20% (Queda)",
+      sensBase: "Cenário Base (Atual)",
+      sensHigh: "Tarifa +20% (Alta)",
+      secSavedTitle: "4. Cenários Salvos",
+      btnCopyAllMd: "Exportar Tabela (MD)",
+      thPlan: "Plano",
+      thPue: "PUE / Calor",
+      thAnnualElec: "Energia Ano 1",
+      thPayback: "Payback",
+      thSavings: "Economia (ROI)",
+      thAction: "Ação",
+      btnDelete: "Excluir",
+      btnLoad: "Carregar",
+      seoH2: "Guia Prático IA: Energia GPU, PUE, HVAC e CO2",
+      seoP1: "Ao planejar servidores GPU para IA, calcule PUE, capacidade de ar condicionado (TR/HP), CO2 e ROI frente à nuvem.",
+      guideSec1Title: "1. Por que o orçamento diverge",
+      guideSec1P1: "Usar apenas o TDP nominal gera custos ocultos.",
+      guideSec1Li1: "Esquecer o PUE: 1.6 significa +60% de energia para resfriamento.",
+      guideSec1Li2: "Ignorar tráfego e storage na nuvem.",
+      guideSec1Li3: "Falta de margem de segurança HVAC.",
+      guideSec2Title: "2. Como Usar e Exemplo",
+      guideSec2Step1: "Passo 1: Escolha uma predefinição ou informe TDP, quantidade, PUE e CAPEX.",
+      guideSec2Step2: "Passo 2: Ajuste margem HVAC e fator CO2.",
+      guideSec2Step3: "Passo 3: Exporte por URL, Markdown ou PDF.",
+      guideExTitle: "📊 Exemplo (4 Servidores GPU)",
+      guideExBody: "3.2kW × 4 (80% = 10.24kW), PUE 1.30, margem 20%: ~3.49 TR (~4.4 HP) e ~52.5 t-CO2/ano.",
+      guideSec3Title: "3. Casos de Uso",
+      seoP2: "Perfeito para aprovações internas e cotações de climatização.",
+      uc1Title: "① Equipes de IA e LLM",
+      uc1Desc: "Teste riscos de aumento de 20% na energia.",
+      uc2Title: "② Data Centers",
+      uc2Desc: "Compare ar vs imersão.",
+      uc3Title: "③ Universidades",
+      uc3Desc: "Planeje OPEX para 5 anos.",
+      uc4Title: "④ Integradores",
+      uc4Desc: "Gere URLs e PDFs em reuniões.",
+      guideSec4Title: "4. Privacidade 100% Offline",
+      guideSec4P1: "Processamento local via LocalStorage sem envio a servidores.",
+      guideSec5Title: "5. Perguntas Frequentes (FAQ)",
+      faq1Q: "P1. Qual PUE usar?",
+      faq1A: "R. Ar 1.5–1.7, eficiente 1.2–1.35, imersão 1.08–1.15.",
+      faq2Q: "P2. Como calcular TR e HP?",
+      faq2A: "R. 1 TR ≈ 3.517 kW e 1 HP ≈ 2.8 kW.",
+      faq3Q: "P3. Qual fator CO2 usar?",
+      faq3A: "R. Insira o fator oficial da sua concessionária.",
+      faq4Q: "P4. Suporta outras moedas?",
+      faq4A: "R. Sim: ¥, $, €, £, ₩, R$.",
+      faq5Q: "P5. A URL fica salva em servidor?",
+      faq5A: "R. Não, apenas na query string.",
+      faq6Q: "P6. Anúncios aparecem no PDF?",
+      faq6A: "R. Não, são ocultados na impressão.",
+      disclaimerFull: "Aviso Legal: Todos os cálculos são estimativas aproximadas. Consulte engenheiros certificados.",
+      linkPrivacy: "Política de Privacidade",
+      contactInfo: "Contato: kasimayu@orion.ocn.ne.jp",
+      modalTitle: "Termos e Privacidade",
+      modalBody: "Funciona 100% offline usando LocalStorage.",
+      btnCloseModal: "Fechar",
+      txtYears: "a",
+      txtMonths: "m",
+      txtNoPayback: "Fora do prazo",
+      txtCoolingPrefix: "Resfriamento: ",
+      txtEmptyTable: "Nenhum cenário salvo.",
+      txtHvacSub: "~{hp} HP equiv. (margem {margin}%)",
+      txtCo2Diff: "vs Ar PUE 1.6: {diff} t-CO2/ano",
+      toastSaved: "Cenário salvo",
+      toastCopiedMd: "Markdown copiado",
+      toastCopiedUrl: "URL copiada",
+      toastCopiedLink: "Link copiado",
+      toastLoaded: "Cenário carregado",
+      toastUrlLoaded: "Parâmetros carregados da URL",
+      toastNoData: "Nenhum cenário para exportar",
+      presetSmallName: "Pequeno: 1 WS IA (PUE 1.6)",
+      presetMidName: "Médio: 4 GPU (PUE 1.3)",
+      presetLargeName: "Grande: 10 Racks Imersão (PUE 1.12)",
+      shareText: "Calculadora gratuita de Energia GPU, PUE, HVAC, CO2 e ROI."
+    },
+    fr: {
+      pageTitle: "Calculateur Énergie, PUE, HVAC, CO2 et ROI Serveur IA v2",
+      metaDesc: "Calculez gratuitement hors ligne la consommation GPU, le PUE, BTU/h, TR, HP, CO2, la sensibilité et le ROI face au cloud.",
+      badgeOffline: "100% Hors Ligne & Gratuit",
+      badgeB2B: "Calcul PUE, HVAC & CO2",
+      appTitle: "Simulateur Énergie, PUE, Climatisation, CO2 & ROI Cloud GPU/IA v2",
+      langAuto: "AUTO (Langue Auto)",
+      btnShare: "Partager",
+      noticeBarText: "ℹ️ Sans inscription et gratuit. Données stockées uniquement en local (LocalStorage).",
+      btnOpenTerms: "Conditions & Avis",
+      presetTitle: "⚡ Préréglages Rapides (Adaptés à la Devise)",
+      presetSmall: "Petit : 1 WS IA (Air)",
+      presetMid: "Moyen : 4 GPU (Haute Eff.)",
+      presetLarge: "Grand : Rack Immersion",
+      secInputTitle: "1. Matériel, Énergie et Cloud",
+      lblPlanName: "Nom du Plan / Note (max 100)",
+      defaultPlanName: "Cluster Moyen 4 GPU",
+      lblCurrency: "Devise",
+      lblPowerUnit: "Puissance par Unité (TDP)",
+      lblUnitCount: "Quantité (Unités / Racks)",
+      lblLoadFactor: "Charge Moyenne (%)",
+      lblPue: "Efficacité PUE",
+      hintPue: "Guide : Air 1.6 / Efficace 1.3 / Immersion 1.1",
+      lblElecRate: "Tarif Électrique (par kWh)",
+      lblCapex: "Investissement Initial CAPEX",
+      lblCloudInst: "Cloud Mensuel (Instances)",
+      lblCloudStor: "Cloud Mensuel (Stockage/Réseau)",
+      advSummary: "⚙️ Paramètres Avancés (Heures, Abonnement, Inflation, HVAC, CO2)",
+      lblHours: "Heures par Jour",
+      lblDays: "Jours par An",
+      lblBaseFee: "Abonnement Mensuel Fixe",
+      lblMaint: "Maintenance Annuelle",
+      lblInflation: "Inflation Électrique (%/an)",
+      lblYears: "Durée d'Analyse (Ans)",
+      lblHvacMargin: "Marge de Sécurité HVAC (%)",
+      hintHvacMargin: "Capacité froid recommandée (ex. 20%)",
+      lblCo2Factor: "Facteur CO2 (kg-CO2/kWh)",
+      hintCo2Factor: "Selon le mix électrique local",
+      secResultTitle: "2. Résultats, HVAC, CO2 et ROI",
+      kpiPaybackLabel: "Retour sur Investissement",
+      kpiSavingsLabel: "Économie Totale Nette",
+      kpiElecLabel: "Électricité Annuelle (PUE incl.)",
+      kpiHeatLabel: "Chaleur Totale (HVAC)",
+      kpiHvacLabel: "Capacité Froid Recommandée",
+      kpiCo2Label: "Émissions CO2 Annuelles (ESG)",
+      legOnprem: "Coût Cumulé Local",
+      legCloud: "Coût Cumulé Cloud",
+      btnSaveScenario: "Sauvegarder & Comparer",
+      btnCopyMd: "Copier Tableau Markdown",
+      btnCopyUrl: "Copier l'URL des Paramètres",
+      btnPrint: "Imprimer / Enregistrer PDF",
+      disclaimerShort: "Avis : Les résultats (énergie, BTU/h, TR/HP, CO2, sensibilité, ROI) sont des estimations indicatives.",
+      secSensTitle: "3. Analyse de Sensibilité Électrique (3 Scénarios)",
+      thSensCase: "Scénario",
+      thSensRate: "Tarif",
+      thSensElec: "Élec. An 1",
+      thSensPayback: "Retour",
+      thSensSavings: "Économie (ROI)",
+      sensLow: "Tarif -20% (Baisse)",
+      sensBase: "Cas de Base (Actuel)",
+      sensHigh: "Tarif +20% (Risque)",
+      secSavedTitle: "4. Scénarios Enregistrés",
+      btnCopyAllMd: "Exporter Tableau (MD)",
+      thPlan: "Plan",
+      thPue: "PUE / Chaleur",
+      thAnnualElec: "Élec. An 1",
+      thPayback: "Retour",
+      thSavings: "Économie (ROI)",
+      thAction: "Action",
+      btnDelete: "Suppr.",
+      btnLoad: "Charger",
+      seoH2: "Guide Pratique IA : Énergie GPU, PUE, HVAC & CO2",
+      seoP1: "Pour déployer des serveurs GPU IA, évaluez le PUE, la puissance frigorifique (TR/HP), le CO2 et le ROI cloud.",
+      guideSec1Title: "1. Pourquoi les budgets divergent",
+      guideSec1P1: "Le seul TDP constructeur masque les coûts réels.",
+      guideSec1Li1: "Oublier le PUE : 1.6 ajoute 60% de consommation pour le refroidissement.",
+      guideSec1Li2: "Ignorer les frais de transfert cloud.",
+      guideSec1Li3: "Absence de marge HVAC.",
+      guideSec2Title: "2. Mode d'Emploi et Exemple",
+      guideSec2Step1: "Étape 1 : Choisissez un préréglage ou saisissez vos valeurs.",
+      guideSec2Step2: "Étape 2 : Ajustez la marge HVAC et le facteur CO2.",
+      guideSec2Step3: "Étape 3 : Exportez en URL, Markdown ou PDF.",
+      guideExTitle: "📊 Exemple (4 Serveurs GPU)",
+      guideExBody: "3.2kW × 4 (80% = 10.24kW), PUE 1.30, marge 20% : ~3.49 TR (~4.4 HP) et ~52.5 t-CO2/an.",
+      guideSec3Title: "3. Cas d'Usage",
+      seoP2: "Idéal pour les validations budgétaires et devis climatisation.",
+      uc1Title: "① Équipes IA & LLM",
+      uc1Desc: "Testez le risque d'une hausse de +20% du kWh.",
+      uc2Title: "② Data Centers",
+      uc2Desc: "Comparez air et immersion.",
+      uc3Title: "③ Universités & Labos",
+      uc3Desc: "Budgétez l'OPEX sur 5 ans.",
+      uc4Title: "④ Intégrateurs",
+      uc4Desc: "Exportez URLs et PDF en réunion.",
+      guideSec4Title: "4. Confidentialité 100% Hors Ligne",
+      guideSec4P1: "Exécution locale via LocalStorage sans envoi serveur.",
+      guideSec5Title: "5. FAQ",
+      faq1Q: "Q1. Quel PUE saisir ?",
+      faq1A: "R. Air 1.5–1.7, efficace 1.2–1.35, immersion 1.08–1.15.",
+      faq2Q: "Q2. Conversion TR et HP ?",
+      faq2A: "R. 1 TR ≈ 3.517 kW et 1 HP ≈ 2.8 kW.",
+      faq3Q: "Q3. Quel facteur CO2 ?",
+      faq3A: "R. Saisissez le facteur officiel de votre fournisseur.",
+      faq4Q: "Q4. Autres devises supportées ?",
+      faq4A: "R. Oui : ¥, $, €, £, ₩, R$.",
+      faq5Q: "Q5. L'URL est-elle stockée sur serveur ?",
+      faq5A: "R. Non, uniquement dans la chaîne de requête.",
+      faq6Q: "Q6. Les pubs apparaissent-elles en PDF ?",
+      faq6A: "R. Non, masquées automatiquement à l'impression.",
+      disclaimerFull: "Mentions Légales : Tous les résultats sont indicatifs. Consultez un ingénieur certifié.",
+      linkPrivacy: "Politique de Confidentialité",
+      contactInfo: "Contact : kasimayu@orion.ocn.ne.jp",
+      modalTitle: "Conditions & Confidentialité",
+      modalBody: "Fonctionne 100% hors ligne via LocalStorage.",
+      btnCloseModal: "Fermer",
+      txtYears: "a",
+      txtMonths: "m",
+      txtNoPayback: "Hors période",
+      txtCoolingPrefix: "Refroidissement : ",
+      txtEmptyTable: "Aucun scénario enregistré.",
+      txtHvacSub: "~{hp} HP éq. (marge {margin}%)",
+      txtCo2Diff: "vs Air PUE 1.6 : {diff} t-CO2/an",
+      toastSaved: "Scénario enregistré",
+      toastCopiedMd: "Markdown copié",
+      toastCopiedUrl: "URL copiée",
+      toastCopiedLink: "Lien copié",
+      toastLoaded: "Scénario chargé",
+      toastUrlLoaded: "Paramètres chargés depuis l'URL",
+      toastNoData: "Aucun scénario à exporter",
+      presetSmallName: "Petit : 1 WS IA (PUE 1.6)",
+      presetMidName: "Moyen : 4 GPU (PUE 1.3)",
+      presetLargeName: "Grand : 10 Racks Immersion (PUE 1.12)",
+      shareText: "Calculateur gratuit Énergie GPU, PUE, HVAC, CO2 & ROI."
+    },
+    de: {
+      pageTitle: "KI-Server & GPU Strom-, PUE-, HVAC-, CO2- & Cloud-ROI-Rechner v2",
+      metaDesc: "Kostenlos und offline GPU-Stromkosten, PUE-Kühlung, BTU/h, TR, HP, CO2, Sensitivität und Cloud-ROI berechnen.",
+      badgeOffline: "100% Offline & Kostenlos",
+      badgeB2B: "PUE-, HVAC- & CO2-Rechner",
+      appTitle: "KI-Server & GPU Strom, PUE, Klimaanlage, CO2 & Cloud-ROI Simulator v2",
+      langAuto: "AUTO (Sprache erkennen)",
+      btnShare: "Teilen",
+      noticeBarText: "ℹ️ Keine Anmeldung, kostenlos. Daten bleiben lokal in Ihrem Browser (LocalStorage).",
+      btnOpenTerms: "Nutzungshinweise",
+      presetTitle: "⚡ Schnellvorlagen (Währungsangepasst)",
+      presetSmall: "Klein: 1 KI-WS (Luft)",
+      presetMid: "Mittel: 4 GPU (Effizient)",
+      presetLarge: "Groß: Immersionskühlung",
+      secInputTitle: "1. Hardware, Strom & Cloud",
+      lblPlanName: "Planname / Notiz (max 100)",
+      defaultPlanName: "Mittlerer Cluster 4 GPU",
+      lblCurrency: "Währung",
+      lblPowerUnit: "Leistung pro Einheit (TDP)",
+      lblUnitCount: "Anzahl (Geräte / Racks)",
+      lblLoadFactor: "Durchschn. Auslastung (%)",
+      lblPue: "Kühleffizienz PUE",
+      hintPue: "Richtwert: Luft 1.6 / Effizient 1.3 / Immersion 1.1",
+      lblElecRate: "Strompreis (pro kWh)",
+      lblCapex: "Initiales CAPEX",
+      lblCloudInst: "Cloud Monatlich (Instanzen)",
+      lblCloudStor: "Cloud Monatlich (Speicher/Traffic)",
+      advSummary: "⚙️ Erweiterte Einstellungen (Stunden, Grundgebühr, Inflation, HVAC, CO2)",
+      lblHours: "Stunden pro Tag",
+      lblDays: "Tage pro Jahr",
+      lblBaseFee: "Monatliche Grundgebühr",
+      lblMaint: "Jährliche Wartung",
+      lblInflation: "Strompreissteigerung (%/Jahr)",
+      lblYears: "Betrachtungszeitraum (Jahre)",
+      lblHvacMargin: "HVAC-Sicherheitsmarge (%)",
+      hintHvacMargin: "Für empfohlene Kühlleistung (z. B. 20%)",
+      lblCo2Factor: "CO2-Faktor (kg-CO2/kWh)",
+      hintCo2Factor: "An lokalen Strommix anpassen",
+      secResultTitle: "2. Ergebnisse, HVAC, CO2 & ROI",
+      kpiPaybackLabel: "Amortisationszeit",
+      kpiSavingsLabel: "Gesamtersparnis",
+      kpiElecLabel: "Jährl. Stromkosten (inkl. PUE)",
+      kpiHeatLabel: "Gesamtwärme (HVAC)",
+      kpiHvacLabel: "Empfohlene Kühlleistung",
+      kpiCo2Label: "Jährl. CO2-Emissionen (ESG)",
+      legOnprem: "On-Prem Kumuliert",
+      legCloud: "Cloud Kumuliert",
+      btnSaveScenario: "Speichern & Vergleichen",
+      btnCopyMd: "Markdown-Tabelle kopieren",
+      btnCopyUrl: "Bedingungs-URL kopieren",
+      btnPrint: "Drucken / PDF speichern",
+      disclaimerShort: "Hinweis: Strom, BTU/h, TR/HP, CO2, Sensitivität und ROI sind unverbindliche Schätzwerte.",
+      secSensTitle: "3. Strompreis-Sensitivitätsanalyse (3 Szenarien)",
+      thSensCase: "Szenario",
+      thSensRate: "Tarif",
+      thSensElec: "Strom Jahr 1",
+      thSensPayback: "Amortisation",
+      thSensSavings: "Ersparnis (ROI)",
+      sensLow: "Strompreis -20% (Sinkend)",
+      sensBase: "Basisfall (Aktuell)",
+      sensHigh: "Strompreis +20% (Risiko)",
+      secSavedTitle: "4. Gespeicherte Szenarien",
+      btnCopyAllMd: "Tabelle exportieren (MD)",
+      thPlan: "Plan",
+      thPue: "PUE / Wärme",
+      thAnnualElec: "Strom Jahr 1",
+      thPayback: "Amortisation",
+      thSavings: "Ersparnis (ROI)",
+      thAction: "Aktion",
+      btnDelete: "Löschen",
+      btnLoad: "Laden",
+      seoH2: "KI-Praxisleitfaden: GPU-Strom, PUE, HVAC & CO2",
+      seoP1: "Bei KI-GPU-Servern sollten PUE-Kühlung, HVAC-Leistung (TR/HP), CO2-Emissionen und Cloud-ROI gemeinsam betrachtet werden.",
+      guideSec1Title: "1. Warum Budgets oft abweichen",
+      guideSec1P1: "Reine TDP-Angaben unterschätzen den realen Betrieb.",
+      guideSec1Li1: "Fehlender PUE-Faktor: 1.6 bedeutet +60% Zusatzstrom.",
+      guideSec1Li2: "Unterschätzte Cloud-Traffic-Kosten.",
+      guideSec1Li3: "Fehlende HVAC-Sicherheitsmarge.",
+      guideSec2Title: "2. Anwendung & Beispiel",
+      guideSec2Step1: "Schritt 1: Vorlage wählen oder Werte eingeben.",
+      guideSec2Step2: "Schritt 2: HVAC-Marge und CO2-Faktor anpassen.",
+      guideSec2Step3: "Schritt 3: Per URL, Markdown oder PDF exportieren.",
+      guideExTitle: "📊 Beispiel (4 GPU-Server)",
+      guideExBody: "3.2kW × 4 (80% = 10.24kW), PUE 1.30, 20% Marge: ~3.49 TR (~4.4 HP), ~52.5 t-CO2/Jahr.",
+      guideSec3Title: "3. Einsatzbereiche",
+      seoP2: "Ideal für Budgetfreigaben und Klima-Ausschreibungen.",
+      uc1Title: "① KI- & LLM-Teams",
+      uc1Desc: "Testen Sie +20% Strompreisrisiken.",
+      uc2Title: "② Rechenzentren",
+      uc2Desc: "Luft vs. Immersion vergleichen.",
+      uc3Title: "③ Hochschulen & Labore",
+      uc3Desc: "5-Jahres-OPEX planen.",
+      uc4Title: "④ Systemintegratoren",
+      uc4Desc: "URLs & PDFs direkt im Meeting teilen.",
+      guideSec4Title: "4. 100% Offline Datenschutz",
+      guideSec4P1: "Alles läuft lokal im LocalStorage ohne Serverübertragung.",
+      guideSec5Title: "5. Häufige Fragen (FAQ)",
+      faq1Q: "F1. Welcher PUE-Wert?",
+      faq1A: "A. Luft 1.5–1.7, effizient 1.2–1.35, Immersion 1.08–1.15.",
+      faq2Q: "F2. Umrechnung TR und HP?",
+      faq2A: "A. 1 TR ≈ 3.517 kW und 1 HP ≈ 2.8 kW.",
+      faq3Q: "F3. Welcher CO2-Faktor?",
+      faq3A: "A. Offiziellen kg-CO2/kWh-Wert des Stromanbieters nutzen.",
+      faq4Q: "F4. Andere Währungen?",
+      faq4A: "A. Ja: ¥, $, €, £, ₩, R$.",
+      faq5Q: "F5. Wird die URL gespeichert?",
+      faq5A: "A. Nein, nur als Query-Parameter.",
+      faq6Q: "F6. Werbung im PDF?",
+      faq6A: "A. Nein, wird beim Drucken ausgeblendet.",
+      disclaimerFull: "Rechtlicher Hinweis: Alle Ergebnisse sind Richtwerte. Ziehen Sie zertifizierte Fachplaner hinzu.",
+      linkPrivacy: "Datenschutz",
+      contactInfo: "Kontakt: kasimayu@orion.ocn.ne.jp",
+      modalTitle: "Nutzung & Datenschutz",
+      modalBody: "Läuft 100% offline im Browser (LocalStorage).",
+      btnCloseModal: "Schließen",
+      txtYears: "J",
+      txtMonths: "M",
+      txtNoPayback: "Nicht im Zeitraum",
+      txtCoolingPrefix: "Kühlanteil: ",
+      txtEmptyTable: "Keine Szenarien gespeichert.",
+      txtHvacSub: "~{hp} HP Äq. ({margin}% Marge)",
+      txtCo2Diff: "vs Luft PUE 1.6: {diff} t-CO2/J",
+      toastSaved: "Szenario gespeichert",
+      toastCopiedMd: "Markdown kopiert",
+      toastCopiedUrl: "URL kopiert",
+      toastCopiedLink: "Link kopiert",
+      toastLoaded: "Szenario geladen",
+      toastUrlLoaded: "Parameter aus URL geladen",
+      toastNoData: "Keine Szenarien zum Export",
+      presetSmallName: "Klein: 1 KI-WS (PUE 1.6)",
+      presetMidName: "Mittel: 4 GPU (PUE 1.3)",
+      presetLargeName: "Groß: 10 Immersions-Racks (PUE 1.12)",
+      shareText: "Kostenloser KI-Server Strom-, PUE-, HVAC-, CO2- & ROI-Rechner."
+    }
+  };
+
+  const STORAGE_KEY_INPUTS = "ai_gpu_pue_roi_v2_inputs";
+  const STORAGE_KEY_SCENARIOS = "ai_gpu_pue_roi_v2_scenarios";
+  const STORAGE_KEY_LANG = "ai_gpu_pue_roi_v2_lang";
+
+  const CURRENCY_MULT = {
+    "¥": 1,
+    "$": 0.0067,
+    "€": 0.0062,
+    "£": 0.0053,
+    "₩": 9.0,
+    "R$": 0.038
+  };
+
+  let currentLang = "ja";
+  let lastResult = null;
+  let savedScenarios = [];
+
+  const $ = (id) => document.getElementById(id);
+
+  function detectLang() {
+    const nav = (navigator.language || "en").toLowerCase();
+    if (nav.startsWith("ja")) return "ja";
+    if (nav.startsWith("zh")) return "zh-CN";
+    if (nav.startsWith("ko")) return "ko";
+    if (nav.startsWith("es")) return "es";
+    if (nav.startsWith("pt")) return "pt";
+    if (nav.startsWith("fr")) return "fr";
+    if (nav.startsWith("de")) return "de";
+    return "en";
+  }
+
+  function t(key) {
+    return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+  }
+
+  function applyLanguage(selected) {
+    currentLang = selected === "auto" ? detectLang() : selected;
+    document.documentElement.lang = currentLang;
+    document.documentElement.dir = "ltr";
+
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const key = el.getAttribute("data-i18n");
+      if (key) {
+        if (key === "guideExBody") {
+          el.innerHTML = t(key);
+        } else {
+          el.textContent = t(key);
+        }
+      }
+    });
+
+    const pageTitle = document.querySelector("title[data-i18n]");
+    if (pageTitle) pageTitle.textContent = t("pageTitle");
+    const metaDesc = $("metaDesc");
+    if (metaDesc) metaDesc.setAttribute("content", t("metaDesc"));
+
+    const planEl = $("planName");
+    if (planEl && planEl.getAttribute("data-default-plan") === "1") {
+      planEl.value = t("defaultPlanName");
+    }
+
+    calculateAndRender();
+    renderScenarios();
+  }
+
+  function showToast(msg) {
+    const el = $("toastMsg");
+    el.textContent = msg;
+    el.style.display = "block";
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 2400);
+  }
+
+  function fmtMoney(num, cur) {
+    const symbol = cur || $("currencySelect").value || "¥";
+    if (!isFinite(num)) return "-";
+    const decimals = (symbol === "¥" || symbol === "₩") ? 0 : 2;
+    return symbol + num.toLocaleString(undefined, {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: decimals
+    });
+  }
+
+  function getInputs() {
+    return {
+      planName: $("planName").value.trim() || t("defaultPlanName"),
+      currency: $("currencySelect").value,
+      powerPerUnit: Math.max(0, parseFloat($("powerPerUnit").value) || 0),
+      powerUnitType: $("powerUnitType").value,
+      unitCount: Math.max(1, parseInt($("unitCount").value, 10) || 1),
+      loadFactor: Math.min(100, Math.max(1, parseFloat($("loadFactor").value) || 80)),
+      pueValue: Math.max(1.0, parseFloat($("pueValue").value) || 1.3),
+      elecRate: Math.max(0, parseFloat($("elecRate").value) || 0),
+      initialCapex: Math.max(0, parseFloat($("initialCapex").value) || 0),
+      cloudInstanceFee: Math.max(0, parseFloat($("cloudInstanceFee").value) || 0),
+      cloudStorageFee: Math.max(0, parseFloat($("cloudStorageFee").value) || 0),
+      hoursPerDay: Math.min(24, Math.max(0, parseFloat($("hoursPerDay").value) || 24)),
+      daysPerYear: Math.min(366, Math.max(1, parseInt($("daysPerYear").value, 10) || 365)),
+      baseFeeMonthly: Math.max(0, parseFloat($("baseFeeMonthly").value) || 0),
+      annualMaint: Math.max(0, parseFloat($("annualMaint").value) || 0),
+      elecInflation: Math.max(0, parseFloat($("elecInflation").value) || 0),
+      calcYears: Math.min(15, Math.max(1, parseInt($("calcYears").value, 10) || 5)),
+      hvacMargin: Math.max(0, parseFloat($("hvacMargin").value) || 0),
+      co2Factor: Math.max(0, parseFloat($("co2Factor").value) || 0)
+    };
+  }
+
+  function setInputs(inp) {
+    if (!inp) return;
+    if (inp.planName !== undefined) {
+      $("planName").value = inp.planName;
+      $("planName").removeAttribute("data-default-plan");
+    }
+    if (inp.currency) $("currencySelect").value = inp.currency;
+    if (inp.powerPerUnit !== undefined) $("powerPerUnit").value = inp.powerPerUnit;
+    if (inp.powerUnitType) $("powerUnitType").value = inp.powerUnitType;
+    if (inp.unitCount !== undefined) $("unitCount").value = inp.unitCount;
+    if (inp.loadFactor !== undefined) $("loadFactor").value = inp.loadFactor;
+    if (inp.pueValue !== undefined) $("pueValue").value = inp.pueValue;
+    if (inp.elecRate !== undefined) $("elecRate").value = inp.elecRate;
+    if (inp.initialCapex !== undefined) $("initialCapex").value = inp.initialCapex;
+    if (inp.cloudInstanceFee !== undefined) $("cloudInstanceFee").value = inp.cloudInstanceFee;
+    if (inp.cloudStorageFee !== undefined) $("cloudStorageFee").value = inp.cloudStorageFee;
+    if (inp.hoursPerDay !== undefined) $("hoursPerDay").value = inp.hoursPerDay;
+    if (inp.daysPerYear !== undefined) $("daysPerYear").value = inp.daysPerYear;
+    if (inp.baseFeeMonthly !== undefined) $("baseFeeMonthly").value = inp.baseFeeMonthly;
+    if (inp.annualMaint !== undefined) $("annualMaint").value = inp.annualMaint;
+    if (inp.elecInflation !== undefined) $("elecInflation").value = inp.elecInflation;
+    if (inp.calcYears !== undefined) $("calcYears").value = inp.calcYears;
+    if (inp.hvacMargin !== undefined) $("hvacMargin").value = inp.hvacMargin;
+    if (inp.co2Factor !== undefined) $("co2Factor").value = inp.co2Factor;
+  }
+
+  function computeModel(inp, rateOverride) {
+    const rate = rateOverride !== undefined ? rateOverride : inp.elecRate;
+    const kwPerUnit = inp.powerUnitType === "W" ? inp.powerPerUnit / 1000 : inp.powerPerUnit;
+    const totalItKw = kwPerUnit * inp.unitCount * (inp.loadFactor / 100);
+    const totalFacilityKw = totalItKw * inp.pueValue;
+    const coolingKw = totalFacilityKw - totalItKw;
+    const annualHours = inp.hoursPerDay * inp.daysPerYear;
+    const annualKwhTotal = totalFacilityKw * annualHours;
+    const annualKwhCooling = coolingKw * annualHours;
+
+    const heatBtuPerHour = totalItKw * 3412.142;
+    const reqCoolingKw = totalItKw * (1 + inp.hvacMargin / 100);
+    const hvacTr = reqCoolingKw / 3.51685;
+    const hvacHp = reqCoolingKw / 2.8;
+
+    const co2AnnualTons = (annualKwhTotal * inp.co2Factor) / 1000;
+    const co2AirBaseTons = (totalItKw * 1.6 * annualHours * inp.co2Factor) / 1000;
+    const co2DiffTons = co2AnnualTons - co2AirBaseTons;
+
+    const year1VarElec = annualKwhTotal * rate;
+    const year1CoolingElec = annualKwhCooling * rate;
+    const year1BaseElec = inp.baseFeeMonthly * 12;
+    const year1TotalElec = year1VarElec + year1BaseElec;
+
+    const cloudAnnual = (inp.cloudInstanceFee + inp.cloudStorageFee) * 12;
+
+    const onpremSeries = [inp.initialCapex];
+    const cloudSeries = [0];
+    let cumOnprem = inp.initialCapex;
+    let cumCloud = 0;
+    let paybackYears = null;
+
+    for (let y = 1; y <= inp.calcYears; y++) {
+      const inflMult = Math.pow(1 + inp.elecInflation / 100, y - 1);
+      const yrElec = (year1VarElec * inflMult) + year1BaseElec;
+      const yrOnprem = yrElec + inp.annualMaint;
+      const prevOnprem = cumOnprem;
+      const prevCloud = cumCloud;
+      cumOnprem += yrOnprem;
+      cumCloud += cloudAnnual;
+      onpremSeries.push(cumOnprem);
+      cloudSeries.push(cumCloud);
+
+      if (paybackYears === null && cumCloud >= cumOnprem) {
+        const prevDiff = prevOnprem - prevCloud;
+        const currDiff = (prevCloud + cloudAnnual) - (prevOnprem + yrOnprem);
+        const totalGap = prevDiff + currDiff;
+        const frac = totalGap > 0 ? prevDiff / totalGap : 0;
+        paybackYears = (y - 1) + frac;
+      }
+    }
+
+    const totalSavings = cumCloud - cumOnprem;
+    const roiPercent = inp.initialCapex > 0 ? (totalSavings / inp.initialCapex) * 100 : 0;
+
+    return {
+      inp, rate, totalItKw, totalFacilityKw, coolingKw,
+      heatBtuPerHour, hvacTr, hvacHp, co2AnnualTons, co2DiffTons,
+      year1TotalElec, year1CoolingElec, cloudAnnual,
+      cumOnprem, cumCloud, totalSavings, roiPercent,
+      paybackYears, onpremSeries, cloudSeries
+    };
+  }
+
+  function formatPayback(pb) {
+    if (pb === null || !isFinite(pb)) return t("txtNoPayback");
+    const yrs = Math.floor(pb);
+    const mos = Math.round((pb - yrs) * 12);
+    if (mos === 12) return (yrs + 1) + t("txtYears");
+    return `${yrs}${t("txtYears")} ${mos}${t("txtMonths")}`;
+  }
+
+  function renderChart(res) {
+    const svg = $("roiChart");
+    const W = 600, H = 240;
+    const padL = 62, padR = 20, padT = 18, padB = 34;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const years = res.inp.calcYears;
+    const maxVal = Math.max(100, ...res.onpremSeries, ...res.cloudSeries) * 1.1;
+
+    const xOf = (i) => padL + (i / years) * plotW;
+    const yOf = (v) => padT + plotH - (v / maxVal) * plotH;
+
+    let grid = "";
+    for (let g = 0; g <= 4; g++) {
+      const val = (maxVal / 4) * g;
+      const y = yOf(val);
+      const label = val >= 1e6 ? (val / 1e6).toFixed(1) + "M" : (val >= 1e3 ? (val / 1e3).toFixed(0) + "k" : val.toFixed(0));
+      grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#334155" stroke-dasharray="4,4" stroke-width="1"/>`;
+      grid += `<text x="${padL - 8}" y="${y + 4}" fill="#94a3b8" font-size="11" text-anchor="end">${label}</text>`;
+    }
+
+    let xLabels = "";
+    for (let i = 0; i <= years; i++) {
+      const x = xOf(i);
+      xLabels += `<text x="${x}" y="${H - 10}" fill="#94a3b8" font-size="11" text-anchor="middle">${i}${t("txtYears")}</text>`;
+    }
+
+    const onpremPts = res.onpremSeries.map((v, i) => `${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(" ");
+    const cloudPts = res.cloudSeries.map((v, i) => `${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(" ");
+
+    let pbMarker = "";
+    if (res.paybackYears !== null && res.paybackYears <= years) {
+      const px = xOf(res.paybackYears);
+      pbMarker = `<line x1="${px}" y1="${padT}" x2="${px}" y2="${padT + plotH}" stroke="#10b981" stroke-width="2" stroke-dasharray="5,3"/>` +
+                 `<circle cx="${px}" cy="${yOf((res.cloudSeries[res.cloudSeries.length - 1] / years) * res.paybackYears)}" r="5" fill="#10b981"/>`;
+    }
+
+    svg.innerHTML = `
+      ${grid}
+      ${xLabels}
+      <polyline fill="none" stroke="#38bdf8" stroke-width="3" points="${onpremPts}"/>
+      <polyline fill="none" stroke="#f59e0b" stroke-width="3" points="${cloudPts}"/>
+      ${pbMarker}
+    `;
+  }
+
+  function renderSensitivity(inp) {
+    const tbody = $("sensitivityTableBody");
+    const cases = [
+      { label: t("sensLow"), rate: inp.elecRate * 0.8, isBase: false },
+      { label: t("sensBase"), rate: inp.elecRate, isBase: true },
+      { label: t("sensHigh"), rate: inp.elecRate * 1.2, isBase: false }
+    ];
+    tbody.innerHTML = cases.map((c) => {
+      const r = computeModel(inp, c.rate);
+      const sign = r.totalSavings >= 0 ? "+" : "";
+      const rateStr = `${inp.currency}${c.rate.toFixed(inp.currency === "¥" || inp.currency === "₩" ? 1 : 3)}`;
+      return `
+        <tr class="${c.isBase ? "base-row" : ""}">
+          <td><strong>${c.label}</strong></td>
+          <td>${rateStr}/kWh</td>
+          <td>${fmtMoney(r.year1TotalElec, inp.currency)}</td>
+          <td>${formatPayback(r.paybackYears)}</td>
+          <td>${sign}${fmtMoney(r.totalSavings, inp.currency)} (${r.roiPercent.toFixed(1)}%)</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function calculateAndRender() {
+    const inp = getInputs();
+    const res = computeModel(inp);
+    lastResult = res;
+
+    $("resPayback").textContent = formatPayback(res.paybackYears);
+    $("resRoiPercent").textContent = `ROI (${inp.calcYears}${t("txtYears")}): ${res.roiPercent.toFixed(1)}%`;
+
+    const sign = res.totalSavings >= 0 ? "+" : "";
+    $("resTotalSavings").textContent = sign + fmtMoney(res.totalSavings, inp.currency);
+    $("resTotalCompare").textContent = `${fmtMoney(res.cumOnprem, inp.currency)} vs ${fmtMoney(res.cumCloud, inp.currency)}`;
+
+    $("resAnnualElec").textContent = fmtMoney(res.year1TotalElec, inp.currency);
+    $("resCoolingShare").textContent = t("txtCoolingPrefix") + fmtMoney(res.year1CoolingElec, inp.currency);
+
+    $("resHeatKw").textContent = res.totalItKw.toFixed(2) + " kW";
+    $("resHeatBtu").textContent = Math.round(res.heatBtuPerHour).toLocaleString() + " BTU/h";
+
+    $("resHvacTr").textContent = res.hvacTr.toFixed(2) + " TR";
+    $("resHvacHp").textContent = t("txtHvacSub")
+      .replace("{hp}", res.hvacHp.toFixed(1))
+      .replace("{margin}", inp.hvacMargin);
+
+    $("resCo2Annual").textContent = res.co2AnnualTons.toFixed(1) + " t-CO2";
+    const diffSign = res.co2DiffTons > 0 ? "+" : "";
+    $("resCo2Diff").textContent = t("txtCo2Diff").replace("{diff}", diffSign + res.co2DiffTons.toFixed(1));
+
+    renderChart(res);
+    renderSensitivity(inp);
+
+    try { localStorage.setItem(STORAGE_KEY_INPUTS, JSON.stringify(inp)); } catch (e) {}
+  }
+
+  function applyPreset(type) {
+    const cur = $("currencySelect").value || "¥";
+    const m = CURRENCY_MULT[cur] || 1;
+    const roundCur = (v) => (cur === "¥" || cur === "₩") ? Math.round(v * m) : Number((v * m).toFixed(2));
+    if (type === "small") {
+      setInputs({
+        planName: t("presetSmallName"),
+        powerPerUnit: 1.5, powerUnitType: "kW", unitCount: 1, loadFactor: 70, pueValue: 1.60,
+        elecRate: roundCur(28), initialCapex: roundCur(2200000),
+        cloudInstanceFee: roundCur(180000), cloudStorageFee: roundCur(25000),
+        baseFeeMonthly: roundCur(8000), annualMaint: roundCur(120000)
+      });
+    } else if (type === "mid") {
+      setInputs({
+        planName: t("presetMidName"),
+        powerPerUnit: 3.2, powerUnitType: "kW", unitCount: 4, loadFactor: 80, pueValue: 1.30,
+        elecRate: roundCur(28), initialCapex: roundCur(18000000),
+        cloudInstanceFee: roundCur(750000), cloudStorageFee: roundCur(120000),
+        baseFeeMonthly: roundCur(25000), annualMaint: roundCur(800000)
+      });
+    } else if (type === "large") {
+      setInputs({
+        planName: t("presetLargeName"),
+        powerPerUnit: 6.5, powerUnitType: "kW", unitCount: 10, loadFactor: 90, pueValue: 1.12,
+        elecRate: roundCur(24), initialCapex: roundCur(120000000),
+        cloudInstanceFee: roundCur(4500000), cloudStorageFee: roundCur(600000),
+        baseFeeMonthly: roundCur(180000), annualMaint: roundCur(4500000)
+      });
+    }
+    calculateAndRender();
+  }
+
+  function loadScenarios() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_SCENARIOS);
+      savedScenarios = raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      savedScenarios = [];
+    }
+  }
+
+  function saveScenariosToStorage() {
+    try { localStorage.setItem(STORAGE_KEY_SCENARIOS, JSON.stringify(savedScenarios)); } catch (e) {}
+  }
+
+  function renderScenarios() {
+    const tbody = $("scenarioTableBody");
+    if (!savedScenarios.length) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:18px;">${t("txtEmptyTable")}</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = savedScenarios.map((s, idx) => {
+      const r = computeModel(s);
+      return `
+        <tr>
+          <td><strong>${escapeHtml(s.planName)}</strong></td>
+          <td>PUE ${s.pueValue.toFixed(2)} / ${r.totalItKw.toFixed(2)}kW</td>
+          <td>${fmtMoney(r.year1TotalElec, s.currency)}</td>
+          <td>${formatPayback(r.paybackYears)}</td>
+          <td>${fmtMoney(r.totalSavings, s.currency)} (${r.roiPercent.toFixed(1)}%)</td>
+          <td class="no-print" style="white-space:nowrap;">
+            <button type="button" class="btn-secondary btn-sm" data-load-idx="${idx}">${t("btnLoad")}</button>
+            <button type="button" class="btn-danger btn-sm" data-del-idx="${idx}">${t("btnDelete")}</button>
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+    tbody.querySelectorAll("[data-load-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const i = parseInt(btn.getAttribute("data-load-idx"), 10);
+        if (savedScenarios[i]) {
+          setInputs(savedScenarios[i]);
+          calculateAndRender();
+          showToast(t("toastLoaded"));
+        }
+      });
+    });
+    tbody.querySelectorAll("[data-del-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const i = parseInt(btn.getAttribute("data-del-idx"), 10);
+        savedScenarios.splice(i, 1);
+        saveScenariosToStorage();
+        renderScenarios();
+      });
+    });
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, (m) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+  }
+
+  function copyText(text, toastMessage) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(toastMessage)).catch(() => fallbackCopy(text, toastMessage));
+    } else {
+      fallbackCopy(text, toastMessage);
+    }
+  }
+
+  function fallbackCopy(text, toastMessage) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    showToast(toastMessage);
+  }
+
+  function buildShareableUrl() {
+    const inp = getInputs();
+    const params = new URLSearchParams();
+    params.set("n", inp.planName);
+    params.set("c", inp.currency);
+    params.set("p", inp.powerPerUnit);
+    params.set("u", inp.powerUnitType);
+    params.set("cnt", inp.unitCount);
+    params.set("lf", inp.loadFactor);
+    params.set("pue", inp.pueValue);
+    params.set("r", inp.elecRate);
+    params.set("cap", inp.initialCapex);
+    params.set("ci", inp.cloudInstanceFee);
+    params.set("cs", inp.cloudStorageFee);
+    params.set("h", inp.hoursPerDay);
+    params.set("d", inp.daysPerYear);
+    params.set("bf", inp.baseFeeMonthly);
+    params.set("m", inp.annualMaint);
+    params.set("inf", inp.elecInflation);
+    params.set("y", inp.calcYears);
+    params.set("hm", inp.hvacMargin);
+    params.set("co2", inp.co2Factor);
+    const baseUrl = location.href.split("?")[0].split("#")[0];
+    return baseUrl + "?" + params.toString();
+  }
+
+  function loadFromUrlParams() {
+    const params = new URLSearchParams(location.search);
+    if (!params.has("p") && !params.has("pue")) return false;
+    const loaded = {};
+    if (params.has("n")) loaded.planName = params.get("n").slice(0, 100);
+    if (params.has("c")) loaded.currency = params.get("c");
+    if (params.has("p")) loaded.powerPerUnit = parseFloat(params.get("p"));
+    if (params.has("u")) loaded.powerUnitType = params.get("u");
+    if (params.has("cnt")) loaded.unitCount = parseInt(params.get("cnt"), 10);
+    if (params.has("lf")) loaded.loadFactor = parseFloat(params.get("lf"));
+    if (params.has("pue")) loaded.pueValue = parseFloat(params.get("pue"));
+    if (params.has("r")) loaded.elecRate = parseFloat(params.get("r"));
+    if (params.has("cap")) loaded.initialCapex = parseFloat(params.get("cap"));
+    if (params.has("ci")) loaded.cloudInstanceFee = parseFloat(params.get("ci"));
+    if (params.has("cs")) loaded.cloudStorageFee = parseFloat(params.get("cs"));
+    if (params.has("h")) loaded.hoursPerDay = parseFloat(params.get("h"));
+    if (params.has("d")) loaded.daysPerYear = parseInt(params.get("d"), 10);
+    if (params.has("bf")) loaded.baseFeeMonthly = parseFloat(params.get("bf"));
+    if (params.has("m")) loaded.annualMaint = parseFloat(params.get("m"));
+    if (params.has("inf")) loaded.elecInflation = parseFloat(params.get("inf"));
+    if (params.has("y")) loaded.calcYears = parseInt(params.get("y"), 10);
+    if (params.has("hm")) loaded.hvacMargin = parseFloat(params.get("hm"));
+    if (params.has("co2")) loaded.co2Factor = parseFloat(params.get("co2"));
+    setInputs(loaded);
+    return true;
+  }
+
+  function buildMarkdownReport(res) {
+    const i = res.inp;
+    return [
+      `### ${i.planName}`,
+      `| 項目 | 試算値 |`,
+      `| --- | --- |`,
+      `| IT消費電力 / 発熱量 | ${res.totalItKw.toFixed(2)} kW (${Math.round(res.heatBtuPerHour).toLocaleString()} BTU/h) |`,
+      `| 推奨冷房能力 (余裕率 ${i.hvacMargin}%) | ${res.hvacTr.toFixed(2)} TR (約 ${res.hvacHp.toFixed(1)} HP) |`,
+      `| PUE / 年間CO2排出量 | PUE ${i.pueValue.toFixed(2)} / ${res.co2AnnualTons.toFixed(1)} t-CO2 |`,
+      `| 初年度実質電気代 | ${fmtMoney(res.year1TotalElec, i.currency)} (冷却分: ${fmtMoney(res.year1CoolingElec, i.currency)}) |`,
+      `| 投資回収期間 | ${formatPayback(res.paybackYears)} |`,
+      `| ${i.calcYears}年累計削減額 (ROI) | ${fmtMoney(res.totalSavings, i.currency)} (${res.roiPercent.toFixed(1)}%) |`
+    ].join("\n");
+  }
+
+  // イベント登録
+  document.querySelectorAll("input, select").forEach((el) => {
+    if (el.id === "langSelect") return;
+    el.addEventListener("input", () => {
+      if (el.id === "planName") el.removeAttribute("data-default-plan");
+      calculateAndRender();
+    });
+    el.addEventListener("change", calculateAndRender);
+  });
+
+  $("langSelect").addEventListener("change", (e) => {
+    try { localStorage.setItem(STORAGE_KEY_LANG, e.target.value); } catch (err) {}
+    applyLanguage(e.target.value);
+  });
+
+  $("presetSmall").addEventListener("click", () => applyPreset("small"));
+  $("presetMid").addEventListener("click", () => applyPreset("mid"));
+  $("presetLarge").addEventListener("click", () => applyPreset("large"));
+
+  $("saveScenarioBtn").addEventListener("click", () => {
+    savedScenarios.unshift(getInputs());
+    saveScenariosToStorage();
+    renderScenarios();
+    showToast(t("toastSaved"));
+  });
+
+  $("copyMdBtn").addEventListener("click", () => {
+    if (!lastResult) calculateAndRender();
+    copyText(buildMarkdownReport(lastResult), t("toastCopiedMd"));
+  });
+
+  $("copyUrlBtn").addEventListener("click", () => {
+    copyText(buildShareableUrl(), t("toastCopiedUrl"));
+  });
+
+  $("printBtn").addEventListener("click", () => {
+    window.print();
+  });
+
+  $("copyAllMdBtn").addEventListener("click", () => {
+    if (!savedScenarios.length) {
+      showToast(t("toastNoData"));
+      return;
+    }
+    const header = `| Plan | PUE / kW | TR / HP | CO2 (t/yr) | Year 1 Elec | Payback | Savings (ROI) |\n| --- | --- | --- | --- | --- | --- | --- |`;
+    const rows = savedScenarios.map((s) => {
+      const r = computeModel(s);
+      return `| ${s.planName} | ${s.pueValue.toFixed(2)} / ${r.totalItKw.toFixed(2)}kW | ${r.hvacTr.toFixed(2)}TR / ${r.hvacHp.toFixed(1)}HP | ${r.co2AnnualTons.toFixed(1)} | ${fmtMoney(r.year1TotalElec, s.currency)} | ${formatPayback(r.paybackYears)} | ${fmtMoney(r.totalSavings, s.currency)} (${r.roiPercent.toFixed(1)}%) |`;
+    });
+    copyText([header, ...rows].join("\n"), t("toastCopiedMd"));
+  });
+
+  $("shareBtn").addEventListener("click", () => {
+    const shareUrl = location.href.split("?")[0].split("#")[0];
+    if (navigator.share) {
+      navigator.share({ title: t("pageTitle"), text: t("shareText"), url: shareUrl }).catch(() => {});
+    } else {
+      copyText(shareUrl, t("toastCopiedLink"));
+    }
+  });
+
+  $("openTermsBtn").addEventListener("click", () => $("termsModal").classList.add("active"));
+  $("closeModalBtn").addEventListener("click", () => $("termsModal").classList.remove("active"));
+  $("termsModal").addEventListener("click", (e) => {
+    if (e.target === $("termsModal")) $("termsModal").classList.remove("active");
+  });
+
+  // 初期化
+  function init() {
+    loadScenarios();
+    let storedLang = "auto";
+    try { storedLang = localStorage.getItem(STORAGE_KEY_LANG) || "auto"; } catch (e) {}
+    $("langSelect").value = storedLang;
+
+    const loadedFromUrl = loadFromUrlParams();
+    if (!loadedFromUrl) {
+      try {
+        const rawInp = localStorage.getItem(STORAGE_KEY_INPUTS);
+        if (rawInp) setInputs(JSON.parse(rawInp));
+      } catch (e) {}
+    }
+
+    applyLanguage(storedLang);
+    if (loadedFromUrl) showToast(t("toastUrlLoaded"));
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
